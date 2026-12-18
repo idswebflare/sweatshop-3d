@@ -70,10 +70,9 @@ button:not(:disabled):hover{filter:brightness(1.12)}
 #lvl p{font:700 20px Inter;text-shadow:0 2px 6px #000;margin-top:8px}
 @media(max-width:1180px),(pointer:coarse){.hb span{display:none}#tr{max-width:206px}}
 @media(max-width:760px){#tl{padding:7px 10px;max-width:calc(100vw - 172px)}#money{font-size:22px}#subm{font-size:11px}#tr{max-width:150px;gap:5px;right:8px;top:8px}.hb{padding:6px 9px;min-height:38px}.hb span,.hb kbd{display:none}#tcen{top:96px;width:min(260px,64vw);padding:6px 10px}#clock{font-size:14px}#fname{font-size:11px;margin-bottom:4px}#pay{top:170px;font-size:12px}#prompt{font-size:13px}}
-@media(max-height:520px) and (orientation:landscape){#tl,#tcen{padding:6px 10px}#money{font-size:22px}#tcen{top:8px;width:min(280px,36vw)}#clock{font-size:14px}#fname{font-size:11px;margin-bottom:3px}#pay{top:70px;font-size:12px}.hb{min-height:36px;padding:5px 8px}#joy{bottom:18px;left:18px;width:110px;height:110px}#knob{left:30px;top:30px}#bAct{width:80px;height:80px;bottom:22px;right:18px}#bMan{width:58px;height:58px;right:110px;bottom:16px}#bRun{width:54px;height:54px;bottom:112px;right:30px}.touch #toasts{top:auto;bottom:14px;left:50%;width:min(420px,50vw)}}
+@media(max-height:520px) and (orientation:landscape){#tl,#tcen{padding:6px 10px}#money{font-size:22px}#tcen{top:8px;width:min(280px,36vw)}#clock{font-size:14px}#fname{font-size:11px;margin-bottom:3px}#pay{top:70px;font-size:12px}.hb{min-height:36px;padding:5px 8px}#joy{bottom:18px;left:18px;width:110px;height:110px}#knob{left:30px;top:30px}#bAct{width:80px;height:80px;bottom:22px;right:18px}#bMan{width:58px;height:58px;right:110px;bottom:16px}#bRun{width:54px;height:54px;bottom:112px;right:30px}}
 .touch .hb kbd{display:none}
 .steer #cv{cursor:crosshair}
-.touch #toasts{top:200px;bottom:auto}
 </style>
 <div id="tl" class="hud pan"><div id="money"><span id="coins">0</span><small>coins</small></div><div id="subm"><b id="cps">0/s</b> income · <b id="owed">0</b> wages owed</div><div id="otb"></div></div>
 <div id="tcen" class="hud pan"><div id="clock">Day 1 · 07:00</div><div id="fname">Floor 1</div><div id="sbar"><div id="sfill"></div></div><div id="tier">Calm</div></div>
@@ -94,7 +93,8 @@ button:not(:disabled):hover{filter:brightness(1.12)}
 #zl,#zr{position:absolute;top:0;bottom:0;pointer-events:auto}#zl{left:0;width:42%}#zr{right:0;width:58%}
 #joy{position:absolute;left:28px;bottom:34px;width:128px;height:128px;border-radius:50%;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.2);pointer-events:none}
 #knob{position:absolute;left:39px;top:39px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.35)}
-.tb{position:absolute;pointer-events:auto;border-radius:50%;font:800 13px Inter;background:rgba(9,12,19,.7);border:2px solid rgba(255,255,255,.25);color:#fff}
+.tb{position:absolute;pointer-events:auto;border-radius:50%;font:800 13px Inter,sans-serif;background:rgba(9,12,19,.7);border:2px solid rgba(255,255,255,.25);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;min-height:0;line-height:1.05;text-align:center;white-space:nowrap;overflow:hidden}
+.tb i{font-style:normal;font-size:19px;line-height:1;margin-bottom:2px}#bMan,#bRun{font-size:10.5px;letter-spacing:.01em}#bAct{font-size:14px}
 #bAct{right:26px;bottom:40px;width:92px;height:92px;background:rgba(199,106,18,.88);border-color:#ffd38a;font-size:15px}
 #bMan{right:132px;bottom:30px;width:66px;height:66px}
 #bRun{right:40px;bottom:148px;width:62px;height:62px}
@@ -119,9 +119,17 @@ button:not(:disabled):hover{filter:brightness(1.12)}
 .tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:14px 6px;background:#0c1320;border:1px solid #243149;border-radius:16px;font:700 14px Inter,sans-serif;min-height:92px;color:#fff}
 .tile i{font-style:normal;font-size:30px;line-height:1}.tile.hl{border-color:var(--gold);background:#1d1606}
 .tile small{font:600 11px Inter;color:var(--mut)}
-#instT{display:none;margin:12px auto 0;background:#1f2b40}
+.touch #toasts{top:auto;bottom:calc(46px + env(safe-area-inset-bottom));width:min(440px,46vw);gap:4px}
+.touch .to{background:rgba(246,195,67,.74);color:#1b1302;font-size:12.5px;padding:6px 12px;border-radius:12px;box-shadow:none;backdrop-filter:none}
+.touch .to.bad{background:rgba(226,56,75,.76);color:#fff}
+.touch #prompt{bottom:calc(10px + env(safe-area-inset-bottom));font-size:13px;padding:5px 12px;background:rgba(246,195,67,.82);max-width:46vw;overflow:hidden;text-overflow:ellipsis}
+#rot{position:fixed;inset:0;z-index:80;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:radial-gradient(circle at 50% 40%,#17233a,#05070b 70%);text-align:center;padding:24px}
+#rot .ph{font-size:64px;animation:rt 1.6s ease-in-out infinite}@keyframes rt{50%{transform:rotate(-90deg)}}
+#rot b{font:800 24px 'Inter Tight',sans-serif}#rot p{color:var(--mut)}
+#alt{display:none;margin:14px auto 0;background:none;border:0;color:#cfd8e6;text-decoration:underline;font-weight:600;font-size:15px;min-height:44px}
+#instHelp{display:none;margin-top:14px;font-size:14px;color:#cfd8e6;background:rgba(9,12,19,.75);border:1px solid var(--ln);border-radius:14px;padding:12px 14px;text-align:left}
 </style>
-<div id="touch"><div id="zl"></div><div id="zr"></div><div id="joy"><div id="knob"></div></div><button class="tb" id="bMan">Manage</button><button class="tb" id="bRun">Run</button><button class="tb" id="bAct">BONK</button></div>
+<div id="touch"><div id="zl"></div><div id="zr"></div><div id="joy"><div id="knob"></div></div><button class="tb" id="bMan"><i>👔</i>Manage</button><button class="tb" id="bRun"><i>🏃</i>Run</button><button class="tb" id="bAct">BONK</button></div>
 <style>
 .ov{position:fixed;inset:0;z-index:40;background:rgba(3,5,10,.66);display:none;align-items:center;justify-content:center;padding:max(8px,env(safe-area-inset-top)) 8px 8px}
 .mb{width:min(660px,100%);max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);overflow:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;background:#121a28;border:1px solid #2c3b55;border-radius:18px;padding:18px 18px 14px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
@@ -142,18 +150,21 @@ button:not(:disabled):hover{filter:brightness(1.12)}
 <div class="ov" id="bk" style="z-index:44"><div class="mb" style="max-width:460px;text-align:center"><div style="font-size:54px">💀</div><div class="mh" style="justify-content:center">BANKRUPT</div><p style="color:#c9d6ea;margin-bottom:14px">No workers left and not enough coins to hire an analyst. The company is finished.</p><button class="gold" id="bkK">Restart · keep my bat</button> <button class="red" id="bkW">Wipe everything</button></div></div>
 <style>
 #title{position:fixed;inset:0;z-index:35;display:none;align-items:center;justify-content:center;background:linear-gradient(180deg,rgba(5,7,11,.25),rgba(5,7,11,.82));padding:16px;overflow:auto;touch-action:pan-y}
-#title .card{margin:auto}@media(max-height:560px){#title h1{font-size:32px}#title .tag{display:none}#title .keys{grid-template-columns:auto 1fr auto 1fr;padding:8px 12px;margin:10px 0;font-size:12px}#title button{padding:10px 26px;font-size:16px}}
+#title .card{margin:auto}
 .intro .hud,.intro #touch,.intro #labels{display:none!important}
 #title .card{max-width:560px;text-align:center}
 #title h1{font:800 clamp(40px,8vw,76px)/1 'Inter Tight',sans-serif;letter-spacing:-.03em;text-shadow:0 6px 30px rgba(0,0,0,.6)}#title h1 b{color:var(--gold)}
 #title .tag{color:#cfd8e6;margin:10px 0 18px;font-size:16px}
 #title .keys{background:rgba(9,12,19,.75);border:1px solid var(--ln);border-radius:14px;padding:12px 16px;text-align:left;margin-bottom:18px}
 #title button{font-size:18px;padding:14px 34px;border-radius:14px}
+#title #alt{font-size:15px;padding:6px 12px;border-radius:8px}
+@media(max-height:560px){#title{padding:10px 16px}#title h1{font-size:34px}#title .tag{display:none}#title .keys{grid-template-columns:auto 1fr auto 1fr;padding:6px 10px;margin:8px 0 10px;font-size:11.5px;gap:4px 8px}#title button{padding:9px 26px;font-size:16px}#title #alt{margin-top:4px;font-size:13px;min-height:32px;padding:4px 10px}#instHelp{margin-top:8px;font-size:12.5px;padding:8px 12px}}
 #lockov{position:fixed;inset:0;z-index:7;display:none;align-items:center;justify-content:center;background:rgba(3,5,10,.35);font:800 22px 'Inter Tight';text-shadow:0 2px 10px #000;cursor:pointer}
 #fade{position:fixed;inset:0;z-index:60;background:#000;opacity:0;pointer-events:none;transition:opacity .35s}
 </style>
 <div id="title"><div class="card"><h1>THE <b>SWEATSHOP</b></h1><p class="tag">You're the boss. Walk the floor, bonk the slackers, pay the wages, take over the tower.</p>
-<div id="tkeys"></div><button class="gold" id="go">Clock in</button><br><button id="instT">📲 Install the app</button></div></div>
+<div id="tkeys"></div><button class="gold" id="go">Clock in</button><br><button id="alt">Try online without installing</button><div id="instHelp"></div></div></div>
+<div id="rot"><div class="ph">📱</div><b>Turn your phone sideways</b><p>The Sweatshop plays in landscape.</p></div>
 <div id="lockov">⏸ Paused, click to resume</div><div id="fade"></div>
 
 <script type="module">
@@ -227,7 +238,8 @@ let Q='high',QSET=null;try{QSET=localStorage.getItem('ss3d_q')}catch(e){}Q=QSET|
 let SENS=.0022,CAP30=false;try{SENS=+localStorage.getItem('ss3d_s')||SENS;MUTE=localStorage.getItem('ss3d_m')=='1';CAP30=localStorage.getItem('ss3d_bs')=='1'}catch(e){}
 const STANDALONE=matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches||navigator.standalone===true;
 const buzz=ms=>{try{if(TOUCH&&navigator.vibrate)navigator.vibrate(ms)}catch(e){}};
-let instEv=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;const b=document.getElementById('instT');if(b)b.style.display='inline-block'});
+let instEv=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;try{instReady()}catch(_){}});
+addEventListener('appinstalled',()=>{instEv=null;try{instDone()}catch(_){}});
 let RS=1,showFps=false;try{showFps=localStorage.getItem('ss3d_f')=='1'}catch(e){}
 const MAXA=R3.capabilities.getMaxAnisotropy();
 
@@ -632,7 +644,7 @@ let bkT=0;
 function sim(dt){if(S.bk)return;const pt=S.tm;S.tm+=dt/DAY;if(S.tm>=1){S.tm-=1;S.day++}
  if(pt<.5&&S.tm>=.5)S.fl.forEach(f=>f.d.forEach(d=>{if(d.w)d.lt=rnd(1,40)}));const night=S.tm<.24||S.tm>.82;fineCd=Math.max(0,fineCd-dt);
  S.fl.forEach((f,fi)=>{if(!f.u)return;const lead=has(fi,'leader'),it=has(fi,'it');f.st=Math.max(0,f.st-(f.st>50?.8:1)*(lead?1.5:1)*dt);
-  f.nc-=dt;if(f.nc<=0){f.nc=rnd(70,140);const a=f.d.map((d,i)=>d.w&&!d.br&&d.w!='it'?i:-1).filter(i=>i>=0);if(a.length&&Math.random()<(it?.25:.5)){const d=f.d[a[Math.random()*a.length|0]];d.br=1;d.fx=0;d.ft=0;if(fi==cur&&!document.hidden){toast('💥 A PC crashed! Hit it 3× to reboot (R = pay IT).');sfx.crash()}}}
+  f.nc-=dt;if(f.nc<=0){f.nc=rnd(70,140);const a=f.d.map((d,i)=>d.w&&!d.br&&d.w!='it'?i:-1).filter(i=>i>=0);if(a.length&&Math.random()<(it?.25:.5)){const d=f.d[a[Math.random()*a.length|0]];d.br=1;d.fx=0;d.ft=0;if(fi==cur&&!document.hidden){toast('💥 A PC crashed! Hit it 3× to reboot '+(TOUCH?'(or hire IT)':'(R = pay IT)')+'.');sfx.crash()}}}
   f.d.forEach(d=>{d.cm=Math.max(0,d.cm-dt);d.slk=Math.max(0,d.slk-dt);d.bt=Math.max(0,d.bt-dt);d.aw=Math.max(0,d.aw-dt);d.sl=Math.max(0,d.sl-dt);d.stun=Math.max(0,d.stun-dt);d.bb=Math.max(0,d.bb-dt);
    if(d.lt>0&&(d.lt-=dt)<=0){d.lt=0;if(d.w&&!d.br&&d.up<STRIKE&&!(d.aw>0)){d.aw=rnd(18,26);d.ab=1;d.slk=0}}
    if(d.w&&!d.br&&!(d.aw>0)&&!(d.slk>0)&&d.up<STRIKE){if(Math.random()<dt/(night?38:60)){d.slk=rnd(10,20);d.slt=night||Math.random()<.2?1:0}else if(Math.random()<dt/150){d.aw=rnd(12,18);d.ab=0}}
@@ -714,11 +726,11 @@ function ui(force){setTxt('coins',fmt(S.coins));setTxt('cps',fmt(cpsTot)+'/s');s
   if(p.textContent!==h)p.textContent=h;p.className='hud'+(cl?' '+cl:'');p.style.display=h?'block':'none';
   const o=$('otb');if(S.ot>0){o.style.display='block';o.textContent='⚡ Overtime ×2 · '+Math.ceil(S.ot)+'s'}else o.style.display='none'}
  if(curM&&(!pdn||force)){const h=curM();if(h!==mH||force){mH=h;$('mc').innerHTML=h}}}
-function updPrompt(){const t=TGT,pr=$('prompt');let s='';const K=TOUCH?'':'[E] ',KF=TOUCH?'Manage':'[F]';
+function updPrompt(){const t=TGT,pr=$('prompt');let s='';const K=TOUCH?'':'[E] ',KF=TOUCH?'👔':'[F]';
  if(t){if(t.k=='elev')s=K+'🛗 Elevator';else if(t.k=='arm')s=K+'🏏 Bat Armory';else if(t.k=='pay')s=K+'🧾 Payroll';else if(t.k=='gift')s=K+'🎁 Grab the gift!';
   else{const d=S.fl[cur].d[t.j],v=DV[t.j];if(!d.o)s=K+'Build desk · '+fmt(deskCost())+' 🪙';else if(d.br)s=K+'Reboot PC '+d.fx+'/3'+(TOUCH?'':' · [R] IT '+fmt(200*Math.pow(4,cur)));else if(!d.w)s=K+'Hire a worker · '+KF+' sell desk';else if(v.vs!='seat'||d.aw>0)s=(d.ab?'🍔 At lunch':'☕ On a break')+' · '+KF+' manage';else if(d.up>=STRIKE)s='🪧 On strike · '+KF+' pay wages';else if(d.slk>0)s=K+'BONK the slacker! ×3 · '+KF+' manage';else s=K+'Bonk · '+KF+' manage'}}
  if(pr.textContent!==s)pr.textContent=s;pr.style.display=s?'block':'none';
- if(TOUCH){const d=t&&t.k=='d'?S.fl[cur].d[t.j]:null;$('bMan').style.display=d&&d.o?'block':'none';$('bAct').textContent=!t?'SWING':t.k!='d'?'USE':(!d.o?'BUILD':d.br?'REBOOT':!d.w?'HIRE':'BONK')}}
+ if(TOUCH){const d=t&&t.k=='d'?S.fl[cur].d[t.j]:null;$('bMan').style.display=d&&d.o?'flex':'none';$('bAct').textContent=!t?'SWING':t.k!='d'?'USE':(!d.o?'BUILD':d.br?'REBOOT':!d.w?'HIRE':'BONK')}}
 const _lp=new THREE.Vector3();
 function updLabels(){const fw=_lp.set(-Math.sin(yaw),0,-Math.cos(yaw));
  for(let j=0;j<ND;j++){const d=S.fl[cur].d[j],v=DV[j];let t='',cl='';const x=DX(j),z=DZ(j)+.7,dist=Math.hypot(x-P.x,z-P.z);
@@ -762,13 +774,12 @@ const M={
   <div class="row"><div><b>Show FPS</b><p>Frame-rate counter in the corner.</p></div>${btn(1,showFps?'Hide':'Show','G.fps()')}</div>
   <div class="row"><div><b>Sound</b><p>${MUTE?'Muted':'On'}</p></div>${btn(1,MUTE?'Unmute':'Mute','G.mute()')}</div>
   <div class="row"><div><b>🔋 Battery saver</b><p>Caps the game at 30 fps so phones stay cool and last longer. ${CAP30?'On':'Off'}.</p></div>${btn(1,CAP30?'Turn off':'Turn on','G.battery()')}</div>
-  <div class="row"><div><b>💾 Backup save</b><p>Copy a code that holds your whole company, or paste one to restore it on any device.</p></div><div class="bg">${btn(1,'Copy code','G.backup()','grn')}${btn(1,'Restore','G.restore()')}</div></div>
   <div class="row"><div><b>Look sensitivity</b><p>${(SENS*1000).toFixed(1)}</p></div><div class="bg">${btn(SENS>.0008,'−','G.sens(-1)')}${btn(SENS<.006,'+','G.sens(1)')}</div></div>
   <div class="row"><div><b>💾 Save</b><p>The game also saves itself every few seconds.</p></div>${btn(1,'Save now','G.save()','grn')}</div>
   <div class="row"><div><b>🔄 Restart · keep bat</b><p>Back to Floor 1 with 150 coins, keeping your ${BAT[S.bat].n}.</p></div>${btn(1,'Restart','G.restart(1)','gold')}</div>
   <div class="row"><div><b>🗑️ Wipe everything</b><p>Erases all progress including bats. Can't be undone.</p></div>${btn(1,'Wipe','G.restart(0)','red')}</div>`)},
  menu(){openM('☰ Menu',()=>{const t=(ic,l,fn,sub,hl)=>`<button class="tile${hl?' hl':''}" onclick="${fn}"><i>${ic}</i>${l}${sub?`<small>${sub}</small>`:''}</button>`;const fsOk=!STANDALONE&&document.fullscreenEnabled;
-  return `<div class="tiles">${t('🛗','Elevator',"G.open('elev')",'Floor '+(cur+1))}${t('🧾','Payroll',"G.open('pay')",fmt(totOwed())+' owed',S.fl.some(f=>f.d.some(d=>d.w&&d.up>=STRIKE-2)))}${t('💵','Salaries',"G.open('sal')",SAL[S.sal][0])}${t('🏏','Armory',"G.open('bat')",BAT[S.eq].n)}${t('⚙️','Settings',"G.open('set')")}${t('❓','Help',"G.open('help')")}${fsOk?t('⛶',document.fullscreenElement?'Exit full screen':'Full screen','G.fs()'):''}${instEv?t('📲','Install app','G.install()','',1):''}${t('💾','Save now','G.save()')}</div>`})},
+  return `<div class="tiles">${t('🛗','Elevator',"G.open('elev')",'Floor '+(cur+1))}${t('🧾','Payroll',"G.open('pay')",fmt(totOwed())+' owed',S.fl.some(f=>f.d.some(d=>d.w&&d.up>=STRIKE-2)))}${t('💵','Salaries',"G.open('sal')",SAL[S.sal][0])}${t('🏏','Armory',"G.open('bat')",BAT[S.eq].n)}${t('⚙️','Settings',"G.open('set')")}${t('❓','Help',"G.open('help')")}${fsOk?t('⛶',document.fullscreenElement?'Exit full screen':'Full screen','G.fs()'):''}${(instEv||(IS_APP&&!STANDALONE&&TOUCH))?t('📲','Install app','G.install()','',1):''}${t('💾','Save now','G.save()')}</div>`})},
  help(){openM('❓ How to play',()=>`<div class="info">You're the boss of a service desk sweatshop. Bonk workers for coins, build desks, hire staff, keep everyone paid, and ride the elevator up the tower.</div>${keysHTML()}
   <h4>🏏 Bonking</h4><ul><li>Look at a worker and click (or E). Coins fly out.</li><li>Catch slackers (📱 phone, 💤 sleeping) for <b>×3 coins</b> and no stress.</li><li>Bonking workers who are working raises floor stress. Above 85% they complain; at 100% they may rage quit.</li></ul>
   <h4>🧾 Payroll</h4><ul><li>Each worker has a daily wage (1 day = ${DAY}s). ${STRIKE} days unpaid → 🪧 strike. ${QUIT} days → they quit.</li><li>Pay at the green Payroll kiosk, with F on a worker, or hire 👮 HR (20K) to pay automatically.</li></ul>
@@ -780,12 +791,19 @@ function keysHTML(){return TOUCH?`<div class="keys"><kbd>Left thumb</kbd><span>W
  :`<div class="keys"><kbd>Mouse</kbd><span>Look around</span><kbd>W A S D</kbd><span>Walk · Shift to run</span><kbd>No mouse lock?</kbd><span>Point and click, hold the mouse near an edge to turn</span><kbd>Arrow keys</kbd><span>Look around (no mouse needed)</span><kbd>Click / E</kbd><span>Bonk · build · hire · use</span><kbd>F / Right-click</kbd><span>Manage a worker</span><kbd>R</kbd><span>Pay IT to fix a crashed PC</span><kbd>1 2 3 4</kbd><span>Elevator · Payroll · Salaries · Armory</span><kbd>Esc</kbd><span>Free the mouse</span></div>`}
 const escapeH=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const totOwed=()=>{let t=S.hr?hrOwed():0;S.fl.forEach((f,fi)=>f.d.forEach(d=>{if(d.w)t+=owed(fi,d)}));return t};
-function goFull(){try{const el=document.documentElement;if(!document.fullscreenElement&&el.requestFullscreen)el.requestFullscreen({navigationUI:'hide'}).catch(()=>{});else if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}}
-function saveCode(){return btoa(unescape(encodeURIComponent(JSON.stringify(S))))}
-function loadState(s){S=s;cur=0;batMat(S.eq,vmBatMat);gift=null;$('bk').style.display=S.bk?'flex':'none';applyFloor();P.x=-10.3;P.z=0;yaw=-Math.PI/2;save();ui(1)}
-window.G={open:k=>M[k](),fs:()=>{goFull();closeM()},install:()=>{if(instEv){instEv.prompt();instEv.userChoice.finally(()=>{instEv=null;ui(1)})}},
- backup:()=>{const c=saveCode();try{navigator.clipboard.writeText(c).then(()=>toast('💾 Save code copied. Paste it somewhere safe.'),()=>{})}catch(e){}ask('💾 <b>Your save code</b><br><br>It has been copied if your browser allows it. Otherwise select it below and copy it. Keep it somewhere safe (notes, WhatsApp to yourself) to restore your company on any device.','Done',null,c,200000)},
- restore:()=>ask('📥 <b>Restore a save</b><br><br>Paste a save code below. This replaces your current company.','Restore',v=>{try{const s=migrate(JSON.parse(decodeURIComponent(escape(atob((v||'').trim())))));if(!s)throw 0;loadState(s);toast('✅ Save restored!',0,3000)}catch(e){toast('That save code is not valid',1)}},'',200000),
+const IS_APP=!!document.querySelector('link[rel=manifest]'),INSTALL_FIRST=IS_APP&&TOUCH&&!STANDALONE;
+function lockLand(){try{if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}
+function checkRot(){$('rot').style.display=TOUCH&&started&&innerHeight>innerWidth*1.05?'flex':'none'}
+addEventListener('resize',checkRot);addEventListener('orientationchange',()=>setTimeout(checkRot,250));
+function instReady(){if(INSTALL_FIRST){$('instHelp').style.display='none';return}if(IS_APP&&!STANDALONE&&!started){$('alt').textContent='📲 Install the app';$('alt').style.display='inline-block';$('alt').onclick=()=>doInstall()}}
+function instDone(){if(!INSTALL_FIRST)return;$('go').textContent='✅ Installed';$('instHelp').style.display='block';$('instHelp').innerHTML='<b>Installed!</b> Open <b>The Sweatshop</b> from your home screen to play full screen with your progress saved.'}
+function doInstall(){if(instEv){const e=instEv;try{e.prompt();e.userChoice.then(r=>{if(r&&r.outcome==='accepted')instDone()}).catch(()=>{});instEv=null;return}catch(x){instEv=null}}
+ const ios=/iPhone|iPad|iPod/.test(navigator.userAgent),h=$('instHelp');
+ const msg=ios?'<b>To install on iPhone:</b> tap the <b>Share</b> button in Safari, then <b>Add to Home Screen</b>.':'<b>To install:</b> tap Chrome\'s <b>⋮</b> menu (top right), then <b>Install app</b> or <b>Add to Home screen</b>. Then open The Sweatshop from your home screen.';if(started){info('<b>📲 Install the app</b><br><br>'+msg);return}h.style.display='block';h.innerHTML=msg}
+function clockIn(){au();if(TOUCH&&!STANDALONE){goFull()}lockLand();started=true;document.body.classList.remove('intro');$('title').style.display='none';yaw=-Math.PI/2;pitch=-.04;lockPointer();cv.focus();if(S.bk)$('bk').style.display='flex';sfx.ding();wall=Date.now();checkRot()}
+function initTitle(){if(INSTALL_FIRST){$('go').textContent='📲 Install app';$('go').onclick=()=>{au();doInstall()};$('alt').style.display='inline-block';$('alt').onclick=clockIn;document.querySelector('#title .tag').textContent='Install the app to play full screen and keep your company safe on this phone.'}else{$('go').onclick=clockIn;if(IS_APP&&!STANDALONE&&!TOUCH&&instEv){$('alt').textContent='📲 Install the app';$('alt').style.display='inline-block';$('alt').onclick=()=>doInstall()}}}
+function goFull(){try{const el=document.documentElement;if(!document.fullscreenElement&&el.requestFullscreen)el.requestFullscreen({navigationUI:'hide'}).then(lockLand).catch(()=>{});else if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}}
+window.G={open:k=>M[k](),fs:()=>{goFull();closeM()},install:()=>{closeM();doInstall()},
  battery:()=>{CAP30=!CAP30;try{localStorage.setItem('ss3d_bs',CAP30?'1':'0')}catch(e){}ui(1)},
  sellDesk,fireHR,equip:i=>equipBat(i),hire,fire,payOne,payHR,payAll,hireHR,treat,nameW,buyTier,buyBat,unlockF,goto:i=>gotoFloor(i),close:()=>closeM(true),save:()=>save(1),
  restart:k=>ask(k?'Restart from Floor 1 and keep your <b>'+BAT[S.bat].n+'</b>? Everything else resets.':'<b>Wipe everything?</b> This erases all progress including bats. It cannot be undone.',k?'Restart':'Wipe it all',()=>doRestart(k)),
@@ -833,10 +851,10 @@ async function start(hot){try{
  window.claude?.hot?.snapshot?.(()=>({S}));
  setInterval(()=>save(),3000);try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
  if(document.querySelector('link[rel=manifest]')&&'serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
- $('instT').onclick=()=>G.install();if(instEv)$('instT').style.display='inline-block';addEventListener('visibilitychange',()=>{if(document.hidden)save()});addEventListener('pagehide',()=>save());addEventListener('freeze',()=>save());
+ initTitle();addEventListener('visibilitychange',()=>{if(document.hidden)save()});addEventListener('pagehide',()=>save());addEventListener('freeze',()=>save());
  $('loading').style.display='none';$('fps').style.display=showFps?'block':'none';$('tkeys').innerHTML=keysHTML();$('title').style.display='flex';
- $('go').onclick=()=>{au();if(TOUCH&&!STANDALONE)goFull();started=true;document.body.classList.remove('intro');$('title').style.display='none';yaw=-Math.PI/2;pitch=-.04;lockPointer();cv.focus();if(S.bk)$('bk').style.display='flex';sfx.ding();wall=Date.now()};
- window.__ss3d={get S(){return S},P,act:()=>act(),M,info:()=>({calls:R3.info.render.calls,tris:R3.info.render.triangles,q:Q,rs:RS}),sim:n=>{for(let i=0;i<n;i++)sim(1)},spawnGift:()=>spawnGift(),setView:(y,p)=>{yaw=y;pitch=p},get yaw(){return yaw},get pitch(){return pitch},setRS:r=>{RS=r;resize()},scene,THREE,start:()=>$('go').onclick(),gotoFloor:i=>{cur=i;applyFloor()},get T(){return T}};
+
+ window.__ss3d={get S(){return S},P,act:()=>act(),M,toast,info:()=>({calls:R3.info.render.calls,tris:R3.info.render.triangles,q:Q,rs:RS}),sim:n=>{for(let i=0;i<n;i++)sim(1)},spawnGift:()=>spawnGift(),setView:(y,p)=>{yaw=y;pitch=p},get yaw(){return yaw},get pitch(){return pitch},setRS:r=>{RS=r;resize()},scene,THREE,start:()=>clockIn(),gotoFloor:i=>{cur=i;applyFloor()},get T(){return T}};
  requestAnimationFrame(loop)}catch(e){$('ldt').textContent='Error: '+e.message;console.error(e)}}
 addEventListener('error',e=>{if($('loading').style.display!='none')$('ldt').textContent='Error: '+e.message});
 const H=window.claude?.hot;if(H&&H.ready)H.ready(d=>start(d));else start(null);
