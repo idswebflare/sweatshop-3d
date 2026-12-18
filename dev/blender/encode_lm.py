@@ -19,12 +19,14 @@ def denoise(L, sigma):
 def enc(L):
     return np.clip(np.sqrt(np.clip(L, 0, None) / M), 0, 1)
 name, sigma = sys.argv[1], float(sys.argv[2])
+NG = float(sys.argv[3]) if len(sys.argv) > 3 else 1.0
 base = '/home/claude/blend/out/' + name
 d = denoise(load(base + '_d.npy'), sigma)
 try: n = denoise(load(base + '_n.npy'), sigma)
 except FileNotFoundError: n = d
+if n.shape != d.shape: n = cv2.resize(n, (d.shape[1], d.shape[0]))
 img = np.zeros(d.shape + (3,), np.float32)
-img[:, :, 2] = enc(d); img[:, :, 1] = enc(n)   # BGR: R=day, G=night
+img[:, :, 2] = enc(d); img[:, :, 1] = enc(n * NG)   # BGR: R=day, G=night
 img = np.flipud(img)
 cv2.imwrite(base + '_lm.webp', (img * 255 + .5).astype(np.uint8), [cv2.IMWRITE_WEBP_QUALITY, 92])
 prev = np.flipud(np.hstack([enc(d), enc(n)])) * 255

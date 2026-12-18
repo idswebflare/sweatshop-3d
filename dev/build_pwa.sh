@@ -19,6 +19,12 @@ h=open('site/game.html').read()
 h=h.replace('"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"',
             '"three":"./vendor/three/build/three.module.min.js","three/addons/":"./vendor/three/examples/jsm/"')
 assert './vendor/three/build' in h
+import re,shutil,os
+os.makedirs('pwa/assets',exist_ok=True)
+for k,f in [('lounge','lounge.glb'),('decor','decor.glb'),('lmLR','lroom_lm.webp'),('lmLF','lfloor_lm.webp'),('lmMF','mfloor_lm.webp')]:
+    h,n=re.subn(r'<script type="application/octet-stream" id="as-'+k+r'">[^<]*</script>\n?','',h)
+    assert n==1,k
+    shutil.copy('site/assets/'+f,'pwa/assets/'+f)
 h=h.replace('<!--PWA-->','<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-180.png">')
 open('pwa/index.html','w').write(h)
 open('pwa/manifest.webmanifest','w').write('''{"name":"The Sweatshop 3D","short_name":"Sweatshop","description":"First-person office tycoon: bonk slackers, pay wages, climb the tower.","id":"./","start_url":"./","scope":"./","display":"fullscreen","display_override":["fullscreen","standalone"],"orientation":"landscape","background_color":"#05070b","theme_color":"#05070b","icons":[{"src":"icons/icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icons/icon-512.png","sizes":"512x512","type":"image/png"},{"src":"icons/maskable-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]}''')
