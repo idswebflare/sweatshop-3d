@@ -165,10 +165,11 @@ for (a, b) in [(-LW + .3, -BW), (BW, LW - .3)]:
 # bridge: deck + rails
 R(box('brD', 2 * BW, .3, MZ - 1.0, 0, H - .15, (MZ + 1.0) / 2, M['marble']))
 for sx in (-1, 1):
-    R(box('brR', .07, .05, MZ - 1.0, sx * (BW - .04), H + 1.08, (MZ + 1.0) / 2, M['brass'], bev=.015))
-    R(box('brS', .1, .1, MZ - 1.0, sx * (BW - .05), H + .05, (MZ + 1.0) / 2, M['trim']))
+    zs = 2.72 if sx > 0 else 0.62
+    R(box('brR', .07, .05, MZ - zs, sx * (BW - .04), H + 1.08, (MZ + zs) / 2, M['brass'], bev=.015))
+    R(box('brS', .1, .1, MZ - zs, sx * (BW - .05), H + .05, (MZ + zs) / 2, M['trim']))
 # landing (top of stairs, joins the bridge)
-R(sector('land', RC, RO + .05, 38, 96, H - .3, H, M['marble'], seg=10))
+R(sector('land', RC, RO + .05, 44.9, 90, H - .3, H - .002, M['marble'], seg=10))
 
 # =============== lift core ===============
 bm = bmesh.new(); SEG, NY = 64, 12
@@ -227,7 +228,8 @@ R(helix_tube('hrail', RO + .02, PH0 + 2, PH0 + SW + 2, 1.02, H + 1.06, .03, M['b
 R(helix_tube('hrailI', RC + .06, PH0 + 2, PH0 + SW, .92, H + .92, .025, M['brass']))
 R(helix_ribbon('gshoe', RO + .02, PH0, PH0 + SW, 0, H, .06, M['trim']))
 # landing outer rail (from stair top round to the bridge)
-R(helix_tube('lrail', RO + .02, 38, 72, H + 1.06, H + 1.06, .03, M['brass'], seg=12))
+R(helix_tube('lrail', RO + .02, 47, 68, H + 1.06, H + 1.06, .03, M['brass'], seg=8))
+R(helix_ribbon('lshoe', RO + .02, 45, 68, H - .01, H - .01, .06, M['trim'], seg=8))
 
 # =============== plants (built in) ===============
 random.seed(11)
@@ -303,8 +305,9 @@ def bake_pair(objs, name, w, h):
         img = bpy.data.images.new(name + ('_d' if day else '_n'), w, h, float_buffer=True)
         t = time.time(); bake_into(objs, img); print(name, 'day' if day else 'night', 'baked in', round(time.time() - t, 1), 's', flush=True)
         save_float(img, f'{OUT}/{name}_{"d" if day else "n"}.exr')
-bake_pair([floorL], 'lfloor', RES * 3 // 4, RES * 9 // 16)
-bake_pair([floorM], 'mfloor', RES * 3 // 4, RES * 3 // 16)
+if not os.environ.get('SKIPF'):
+    bake_pair([floorL], 'lfloor', RES * 3 // 4, RES * 9 // 16)
+    bake_pair([floorM], 'mfloor', RES * 3 // 4, RES * 3 // 16)
 bake_pair([roomO], 'lroom', RES, RES)
 
 for o in bpy.data.objects:
