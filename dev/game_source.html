@@ -175,6 +175,15 @@ button:not(:disabled):hover{filter:brightness(1.12)}
 .vr #prompt{bottom:25%!important;max-width:84%!important;overflow:hidden;text-overflow:ellipsis}
 .vr #toasts{top:auto!important;bottom:33%!important;width:84%!important}
 .vr #lvl{top:30%!important}.vr #lvl h2{font-size:30px!important}.vr #lvl p{font-size:14px!important}
+.vr.vrcalon #vrtap{display:none}
+#vrcal{display:none;position:absolute;inset:0;z-index:98;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:4%;background:rgba(2,4,8,.82);text-align:center;gap:4px}
+#vrcal p{font:600 12px Inter;color:#cfd8e6;max-width:80%;margin:0}
+.vrrings{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(40vh,62%);aspect-ratio:1}
+.vrrings i{position:absolute;inset:0;border:2px solid #fff;border-radius:50%}.vrrings i:nth-child(2){inset:22%}.vrrings i:nth-child(3){inset:44%;background:#f6c343;border-color:#f6c343}
+.vrrings b{position:absolute;left:-30%;right:-30%;top:50%;height:2px;background:#5cc8ff;margin-top:-1px}.vrrings s{position:absolute;top:0;bottom:0;left:50%;width:2px;background:#fff;margin-left:-1px}
+#vrcalc{display:none;position:fixed;left:50%;bottom:4px;transform:translateX(-50%);z-index:70;width:min(820px,98vw);background:rgba(10,14,22,.92);border:1px solid #2c3b55;border-radius:12px;padding:4px 8px;text-align:center}
+#vrcalc .vrg{display:inline-flex;align-items:center;gap:5px;margin:2px 6px}#vrcalc span{font:700 12px Inter;color:#9fb0c8}
+#vrcalc button{min-height:34px;padding:4px 11px;font:700 14px Inter;border-radius:10px;touch-action:none}#vrcalc p{font:500 11px Inter;color:#9fb0c8;margin:4px 0 0}
 #vrcur{position:absolute;left:-8px;top:-8px;width:16px;height:16px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px rgba(0,0,0,.55);z-index:99}
 #fade{position:fixed;inset:0;z-index:60;background:#000;opacity:0;pointer-events:none;transition:opacity .35s}
 </style>
@@ -722,7 +731,7 @@ function applyFloor(){const t=TH[cur];carpetMat.color.setHex(t.c).lerp(_c.setHex
 /* ================= UI ================= */
 let toastN=0;function toast(t,bad,ms){const box=$('toasts');const e=document.createElement('div');e.className='to'+(bad?' bad':'');e.textContent=t;box.appendChild(e);while(box.children.length>3)box.firstChild.remove();setTimeout(()=>e.remove(),ms||2400)}
 let curM=null,mH='',pdn=0;addEventListener('pointerdown',()=>pdn=1,true);addEventListener('pointerup',()=>pdn=0,true);
-const anyModal=()=>$('ov').style.display=='flex'||$('ask').style.display=='flex'||$('bk').style.display=='flex';
+const anyModal=()=>vrCal||$('ov').style.display=='flex'||$('ask').style.display=='flex'||$('bk').style.display=='flex';
 function unlockPointer(){if(locked())document.exitPointerLock();for(const k in keys)keys[k]=false;$('lockov').style.display='none'}
 function openM(title,fn){unlockPointer();joy.x=joy.y=0;$('mt').textContent=title;curM=fn;mH='';$('ov').style.display='flex';ui(1)}
 function closeM(relock){curM=null;$('ov').style.display='none';if(relock&&!anyModal())lockPointer();else if(started&&!TOUCH&&!plFail&&!locked()&&!anyModal())$('lockov').style.display='flex'}
@@ -991,8 +1000,8 @@ function phSet(i,t){const s=LS[i];if(t>=0&&!((S.ph.o[s.k]||0)>>t&1))return;S.ph.
 
 /* ================= CONTROLLERS + VR BOX (both off unless used) ================= */
 let gpOn=false,gpLast=0,gpName='',gpPrev={},gpRep={k:'',t:0},gpF=null,gpFk='',gpLX=0,gpLY=0,gpRun=false,gpAnn=false;
-let VR=false,vrLens=0,vrFov=88,vrSmooth=false,vrBase=0,vrRef=null,vrRoll=0,vrOri=null,vrOriT=0,vrWake=null,vrWalk=false,vrTapT=0,vrTapTm=0,vrGz=null,vrCur={x:0,y:0,lx:0,ly:0},vrMir=null,vrDirty=false,vrMirT=0,vrSaved=[];
-try{vrLens=+localStorage.getItem('ss3d_vl')||0;vrFov=+localStorage.getItem('ss3d_vf')||88;vrSmooth=localStorage.getItem('ss3d_vt')=='1'}catch(e){}
+let vrCal=false,vrV=0,VR=false,vrLens=0,vrFov=88,vrSmooth=false,vrBase=0,vrRef=null,vrRoll=0,vrOri=null,vrOriT=0,vrWake=null,vrWalk=false,vrTapT=0,vrTapTm=0,vrGz=null,vrCur={x:0,y:0,lx:0,ly:0},vrMir=null,vrDirty=false,vrMirT=0,vrSaved=[];
+try{vrV=+localStorage.getItem('ss3d_vv')||0;vrLens=+localStorage.getItem('ss3d_vl')||0;vrFov=+localStorage.getItem('ss3d_vf')||88;vrSmooth=localStorage.getItem('ss3d_vt')=='1'}catch(e){}
 const gpDZ=v=>Math.abs(v)<.2?0:(v-Math.sign(v)*.2)/.8;
 function padNow(){let g=null;try{for(const p of(navigator.getGamepads?navigator.getGamepads():[]))if(p&&p.connected&&(!g||p.timestamp>g.timestamp))g=p}catch(e){}return g}
 addEventListener('gamepadconnected',e=>{gpName=(e.gamepad.id||'Controller').replace(/\(.*?\)/g,'').trim().slice(0,40)||'Controller';toast('🎮 Controller connected · press any button',0,3000)});
@@ -1024,6 +1033,8 @@ function pollPad(dt){const g=padNow();gpLX=gpLY=0;gpRun=false;if(!g)return;const
  if(!gpOn){gpPrev=s;return}
  const pr=k=>s[k]&&!gpPrev[k];
  if(!TOUCH&&$('lockov').style.display=='flex'&&now-gpLast<200)$('lockov').style.display='none';
+ if(vrCal){const rep=k=>{if(!s[k])return false;if(!gpPrev[k]){gpRep={k,t:now+380};return true}if(gpRep.k==k&&now>gpRep.t){gpRep.t=now+110;return true}return false};
+  if(rep('L'))vrAdj('x',-1);if(rep('R'))vrAdj('x',1);if(rep('U'))vrAdj('y',1);if(rep('D'))vrAdj('y',-1);if(pr('LB'))vrAdj('f',-1);if(pr('RB'))vrAdj('f',1);if(pr('A')||pr('ST'))vrCalClose();if(pr('Y'))vrAdj('r',0);gpPrev=s;return}
  const modal=!!uiRoot();
  if(modal){// menu navigation
   const dir=s.U||s.ly<-.6?'u':s.D||s.ly>.6?'d':s.L||s.lx<-.6?'l':s.R||s.lx>.6?'r':'';
@@ -1049,7 +1060,7 @@ function vrHead(){if(!vrOri){yaw=vrBase;vrRoll=0;return}const D=Math.PI/180,o=((
  if(vrRef===null){vrRef=_ve.y;vrBase=yaw}yaw=vrBase+(_ve.y-vrRef);pitch=clamp(_ve.x,-1.45,1.45);vrRoll=_ve.z}
 function vrTurn(d){vrBase+=d*Math.PI/6;sfx.tick&&sfx.tick()}
 function vrRecenter(){vrRef=null;toast('🥽 View recentred',0,1500)}
-function eyeCam(c,side){c.fov=cam.fov;c.aspect=cam.aspect/2;c.near=cam.near;c.far=cam.far;c.updateProjectionMatrix();c.projectionMatrix.elements[8]=side*vrLens;c.projectionMatrixInverse.copy(c.projectionMatrix).invert();
+function eyeCam(c,side){c.fov=cam.fov;c.aspect=cam.aspect/2;c.near=cam.near;c.far=cam.far;c.updateProjectionMatrix();c.projectionMatrix.elements[8]=side*vrLens;c.projectionMatrix.elements[9]=-vrV;c.projectionMatrixInverse.copy(c.projectionMatrix).invert();
  c.position.copy(cam.position);c.quaternion.copy(cam.quaternion);c.translateX(side*.032);c.updateMatrixWorld()}
 function renderVR(){R3.getSize(_vs);const w=_vs.x,h=_vs.y;R3.setScissorTest(true);
  eyeCam(vrCL,-1);R3.setScissor(0,0,w/2,h);R3.setViewport(0,0,w/2,h);R3.render(scene,vrCL);
@@ -1070,11 +1081,11 @@ async function vrStart(){closeM();if(VR)return;VR=true;vrRef=null;vrOri=null;vrR
  addEventListener('deviceorientation',onOri);try{if(TOUCH||document.fullscreenElement==null)goFull()}catch(e){}try{lockLand()}catch(e){}
  try{if(navigator.wakeLock)vrWake=await navigator.wakeLock.request('screen')}catch(e){}
  vrOriT=performance.now();setTimeout(()=>{if(VR&&!vrOri)toast('🥽 No motion sensor found here · use the right stick or arrows to look',1,5000)},2000);
- toast('🥽 VR box on · put your phone in the headset. Tap = use, hold = walk, or use a controller.',0,6000)}
-function vrStop(){if(!VR)return;VR=false;vrWalk=false;removeEventListener('deviceorientation',onOri);vrOri=null;vrRoll=0;document.body.classList.remove('vr');vrWrap(false);
+ vrShift();vrCalOpen()}
+function vrStop(){if(!VR)return;if(vrCal)vrCalClose();VR=false;vrWalk=false;removeEventListener('deviceorientation',onOri);vrOri=null;vrRoll=0;document.body.classList.remove('vr');vrWrap(false);
  R3.setScissorTest(false);lastW=0;resize();vrRet.visible=false;try{vrWake&&vrWake.release()}catch(e){}vrWake=null;pitch=0;toast('🥽 VR box off',0,2000)}
-function vrFrame(dt){if(cam.fov!==vrFov){cam.fov=vrFov;cam.updateProjectionMatrix()}
- const modal=!!uiRoot();vrRet.visible=started&&!modal;if(vrRet.visible){const t=!!TGT;vrRet.material.color.setHex(t?0xf6c343:0xffffff);vrRet.scale.setScalar(t?1.4:1)}
+function vrFrame(dt){if(cam.fov!==vrFov){cam.fov=vrFov;cam.updateProjectionMatrix()}if(innerWidth!==vrFrame.w){vrFrame.w=innerWidth;vrShift()}
+ const modal=!!uiRoot();vrRet.visible=started&&!modal;if(vrCal)vrRet.visible=false;if(vrRet.visible){const t=!!TGT;vrRet.material.color.setHex(t?0xf6c343:0xffffff);vrRet.scale.setScalar(t?1.4:1)}
  // gaze cursor for menus
  const cur=$('vrcur');if(modal){const half=innerWidth/2,H=innerHeight;if(!vrGz)vrGz={y:yaw,p:pitch};
   const x=clamp(half/2+(vrGz.y-yaw)*half/1.0,12,half-12),y=clamp(H/2-(pitch-vrGz.p)*H/.9,12,H-12);
@@ -1083,10 +1094,22 @@ function vrFrame(dt){if(cam.fov!==vrFov){cam.fov=vrFov;cam.updateProjectionMatri
   const mb=$('ov').style.display=='flex'?$('ov').querySelector('.mb'):null;if(mb&&vrOri){const b=mb.getBoundingClientRect();if(y<b.top+30&&y>b.top-40)mb.scrollTop-=260*dt;else if(y>b.bottom-30&&y<b.bottom+40)mb.scrollTop+=260*dt}}
  else{vrGz=null;if(cur)cur.style.display='none'}
  const now=performance.now();if(vrDirty&&now-vrMirT>110){vrDirty=false;vrMirT=now;vrMirror()}}
+
+// ---- VR calibration
+function vrShift(){const L=$('vrL'),Rr=$('vrR');if(!L||!Rr)return;const dx=vrLens*innerWidth/4,dy=-vrV*innerHeight/2;L.style.transform=`translate(${dx}px,${dy}px) translateZ(0)`;Rr.style.transform=`translate(${-dx}px,${dy}px) translateZ(0)`}
+function vrSave(){try{localStorage.setItem('ss3d_vl',vrLens);localStorage.setItem('ss3d_vv',vrV);localStorage.setItem('ss3d_vf',vrFov)}catch(e){}vrShift();vrCalTxt()}
+function vrAdj(k,d){if(k=='x')vrLens=clamp(Math.round((vrLens+d*.01)*100)/100,-.4,.4);else if(k=='y')vrV=clamp(Math.round((vrV+d*.01)*100)/100,-.3,.3);else if(k=='f')vrFov=clamp(vrFov+d*2,64,110);else if(k=='r'){vrLens=0;vrV=0;vrFov=88}sfx.tick&&sfx.tick();vrSave()}
+function vrCalTxt(){const t=document.querySelector('#vrL #vrct');if(t)t.textContent=`Spacing ${vrLens>0?'+':''}${Math.round(vrLens*100)} · Height ${vrV>0?'+':''}${Math.round(vrV*100)} · Size ${vrFov}°`}
+function vrCalOpen(){if(!VR)return;closeM();vrCal=true;const L=$('vrL');let p=$('vrcal');if(!p){p=document.createElement('div');p.id='vrcal';p.innerHTML='<div class="vrrings"><i></i><i></i><i></i><b></b><s></s></div><p>Adjust until you see <b>one</b> sharp circle and one straight line</p><p id="vrct"></p>';L.appendChild(p)}p.style.display='flex';
+ let c=$('vrcalc');if(!c){c=document.createElement('div');c.id='vrcalc';c.innerHTML=`<div class="vrg"><span>Spacing</span><button data-a="x,-1">◀ Closer</button><button data-a="x,1">Wider ▶</button></div><div class="vrg"><span>Height</span><button data-a="y,1">▲ Up</button><button data-a="y,-1">▼ Down</button></div><div class="vrg"><span>Size</span><button data-a="f,-1">−</button><button data-a="f,1">+</button></div><div class="vrg"><button data-a="r,0">Reset</button><button class="gold" data-a="done">Done ✓</button></div><p>Check in the headset and repeat · controller: D-pad, LB/RB size, Ⓐ done</p>`;document.body.appendChild(c);
+  c.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b)return;e.preventDefault();au();const a=b.dataset.a;if(a=='done')return vrCalClose();const[k,d]=a.split(',');vrAdj(k,+d);clearInterval(c.rep);c.rep=setInterval(()=>vrAdj(k,+d),120);setTimeout(()=>{},0)});
+  const stop=()=>clearInterval(c.rep);c.addEventListener('pointerup',stop);c.addEventListener('pointercancel',stop);c.addEventListener('pointerleave',stop)}
+ c.style.display='block';document.body.classList.add('vrcalon');vrSave()}
+function vrCalClose(){vrCal=false;const p=$('vrcal');if(p)p.style.display='none';const c=$('vrcalc');if(c){clearInterval(c.rep);c.style.display='none'}document.body.classList.remove('vrcalon');vrSave();toast('🥽 Calibrated · enjoy!',0,2000)}
 // tap / hold layer (only shown in VR box mode)
 (()=>{const t=document.createElement('div');t.id='vrtap';document.body.appendChild(t);
  t.addEventListener('pointerdown',e=>{e.preventDefault();au();vrTapT=performance.now();clearTimeout(vrTapTm);vrTapTm=setTimeout(()=>{if(!uiRoot()&&started)vrWalk=true},320)});
- const up=()=>{clearTimeout(vrTapTm);const was=vrWalk;vrWalk=false;if(was||!vrTapT)return;vrTapT=0;if(uiRoot())pressF();else if(started)act()};
+ const up=()=>{if(vrCal)return;clearTimeout(vrTapTm);const was=vrWalk;vrWalk=false;if(was||!vrTapT)return;vrTapT=0;if(uiRoot())pressF();else if(started)act()};
  t.addEventListener('pointerup',up);t.addEventListener('pointercancel',()=>{clearTimeout(vrTapTm);vrWalk=false;vrTapT=0})})();
 
 /* ================= MENUS ================= */
@@ -1120,8 +1143,7 @@ const M={
   <div class="row"><div><b>Sound</b><p>${MUTE?'Muted':'On'}</p></div>${btn(1,MUTE?'Unmute':'Mute','G.mute()')}</div>
   <div class="row"><div><b>🔋 Battery saver</b><p>Caps the game at 30 fps so phones stay cool and last longer. ${CAP30?'On':'Off'}.</p></div>${btn(1,CAP30?'Turn off':'Turn on','G.battery()')}</div>
   <div class="row"><div><b>🥽 VR box mode</b><p>Split-screen 3D for phone VR headsets. Uses your phone's motion sensor. A Bluetooth controller is recommended.</p></div><div class="bg">${btn(1,VR?'On':'Off','G.vr()',VR?'grn':'')}</div></div>
-  ${VR?`<div class="row"><div><b>Lens spacing</b><p>Adjust until the two pictures line up in your headset · ${vrLens>0?'+':''}${Math.round(vrLens*100)}</p></div><div class="bg">${btn(vrLens>-.3,'−','G.vrLens(-1)')}${btn(vrLens<.3,'+','G.vrLens(1)')}</div></div>
-  <div class="row"><div><b>View size</b><p>${vrFov}°</p></div><div class="bg">${btn(vrFov>70,'−','G.vrFov(-1)')}${btn(vrFov<105,'+','G.vrFov(1)')}</div></div>
+  ${VR?`<div class="row"><div><b>Calibrate headset</b><p>Line up the two pictures for your goggles</p></div><div class="bg">${btn(1,'Calibrate','G.vrCal()','grn')}</div></div>
   <div class="row"><div><b>Turning</b><p>${vrSmooth?'Smooth':'Snap (30°): most comfortable'}</p></div><div class="bg">${btn(1,vrSmooth?'Smooth':'Snap','G.vrTurnMode()')}${btn(1,'Recenter','G.vrRecenter()')}</div></div>`:''}
   <div class="row"><div><b>🎮 Controller</b><p>${gpOn?'Connected: '+(gpName||'controller')+' · Ⓐ use · Ⓑ back · Ⓧ manage · Ⓨ lift · LB payroll · ☰ menu · LT run':'Plug in or pair any game controller, then press a button. It works in menus too.'}</p></div></div>
   <div class="row"><div><b>Look sensitivity</b><p>${(SENS*1000).toFixed(1)}</p></div><div class="bg">${btn(SENS>.0008,'−','G.sens(-1)')}${btn(SENS<.006,'+','G.sens(1)')}</div></div>
@@ -1164,7 +1186,7 @@ function initTitle(){if(INSTALL_FIRST){$('go').textContent='📲 Install app';$(
 function goFull(){try{const el=document.documentElement;if(!document.fullscreenElement&&el.requestFullscreen)el.requestFullscreen({navigationUI:'hide'}).then(lockLand).catch(()=>{});else if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}}
 window.G={open:k=>M[k](),fs:()=>{goFull();closeM()},install:()=>{closeM();doInstall()},
  battery:()=>{CAP30=!CAP30;try{localStorage.setItem('ss3d_bs',CAP30?'1':'0')}catch(e){}ui(1)},
- sellDesk,fireHR,equip:i=>equipBat(i),hire,fire,payOne,payHR,payAll,hireHR,treat,nameW,buyTier,buyBat,unlockF,goto:i=>gotoFloor(i),vr:()=>{VR?vrStop():vrStart()},vrLens:d=>{vrLens=clamp(Math.round((vrLens+d*.03)*100)/100,-.3,.3);try{localStorage.setItem('ss3d_vl',vrLens)}catch(e){}ui(1)},vrFov:d=>{vrFov=clamp(vrFov+d*4,70,105);try{localStorage.setItem('ss3d_vf',vrFov)}catch(e){}ui(1)},vrTurnMode:()=>{vrSmooth=!vrSmooth;try{localStorage.setItem('ss3d_vt',vrSmooth?'1':'0')}catch(e){}ui(1)},vrRecenter:()=>{vrRecenter();closeM(true)},gotoPH:()=>gotoPH(),unlockPH:()=>unlockPH(),phBuy:(i,t)=>phBuy(i,t),phSet:(i,t)=>phSet(i,t),open2:i=>M.decor(i),close:()=>closeM(true),save:()=>save(1),
+ sellDesk,fireHR,equip:i=>equipBat(i),hire,fire,payOne,payHR,payAll,hireHR,treat,nameW,buyTier,buyBat,unlockF,goto:i=>gotoFloor(i),vr:()=>{VR?vrStop():vrStart()},vrLens:d=>{vrLens=clamp(Math.round((vrLens+d*.03)*100)/100,-.3,.3);try{localStorage.setItem('ss3d_vl',vrLens)}catch(e){}ui(1)},vrFov:d=>{vrFov=clamp(vrFov+d*4,70,105);try{localStorage.setItem('ss3d_vf',vrFov)}catch(e){}ui(1)},vrTurnMode:()=>{vrSmooth=!vrSmooth;try{localStorage.setItem('ss3d_vt',vrSmooth?'1':'0')}catch(e){}ui(1)},vrRecenter:()=>{vrRecenter();closeM(true)},vrCal:()=>vrCalOpen(),gotoPH:()=>gotoPH(),unlockPH:()=>unlockPH(),phBuy:(i,t)=>phBuy(i,t),phSet:(i,t)=>phSet(i,t),open2:i=>M.decor(i),close:()=>closeM(true),save:()=>save(1),
  restart:k=>ask(k?'Restart from Floor 1 and keep your <b>'+BAT[S.bat].n+'</b>? Everything else resets.':'<b>Wipe everything?</b> This erases all progress including bats. It cannot be undone.',k?'Restart':'Wipe it all',()=>doRestart(k)),
  relock:()=>{plFail=false;plOk=false;document.body.classList.remove('steer');closeM();lockPointer()},setQ:q=>{Q=q;try{localStorage.setItem('ss3d_q',q)}catch(e){}QSET=q;RS=maxRS();setupQuality();ui(1)},fps:()=>{showFps=!showFps;try{localStorage.setItem('ss3d_f',showFps?'1':'0')}catch(e){}$('fps').style.display=showFps?'block':'none';ui(1)},mute:()=>{MUTE=!MUTE;try{localStorage.setItem('ss3d_m',MUTE?'1':'0')}catch(e){}ui(1)},sens:s=>{SENS=clamp(SENS+s*.0004,.0006,.0064);try{localStorage.setItem('ss3d_s',SENS)}catch(e){}ui(1)}};
 
