@@ -160,6 +160,22 @@ button:not(:disabled):hover{filter:brightness(1.12)}
 #title #alt{font-size:15px;padding:6px 12px;border-radius:8px}
 @media(max-height:560px){#title{padding:10px 16px}#title h1{font-size:34px}#title .tag{display:none}#title .keys{grid-template-columns:auto 1fr auto 1fr;padding:6px 10px;margin:8px 0 10px;font-size:11.5px;gap:4px 8px}#title button{padding:9px 26px;font-size:16px}#title #alt{margin-top:4px;font-size:13px;min-height:32px;padding:4px 10px}#instHelp{margin-top:8px;font-size:12.5px;padding:8px 12px}}
 #lockov{position:fixed;inset:0;z-index:7;display:none;align-items:center;justify-content:center;background:rgba(3,5,10,.35);font:800 22px 'Inter Tight';text-shadow:0 2px 10px #000;cursor:pointer}
+.gpf{outline:3px solid #5cc8ff!important;outline-offset:2px;box-shadow:0 0 0 6px rgba(92,200,255,.28)!important}.gpp{transform:scale(.96)}
+.pad #touch{display:none!important}
+#vrtap,#vrcur{display:none}
+.vr #vrtap{display:block;position:fixed;inset:0;z-index:55;touch-action:none;background:transparent}
+.vr #vrL,.vr #vrR{position:fixed;top:0;height:100%;width:50%;transform:translateZ(0);overflow:hidden;z-index:50;pointer-events:none}
+.vr #vrL{left:0}.vr #vrR{left:50%;border-left:2px solid #000}
+.vr #vrL *,.vr #vrR *{pointer-events:none!important}
+.vr #touch,.vr #tr,.vr #labels,.vr #lockov,.vr #rot{display:none!important}
+.vr .ov{align-items:center!important;justify-content:center!important;padding:8% 8%!important}
+.vr .ov .mb{width:100%!important;max-width:none!important;max-height:74%!important;border-radius:16px!important;animation:none!important;padding:12px!important}
+.vr #tl{left:50%!important;top:9%!important;transform:translateX(-50%) scale(.72);transform-origin:top center}
+.vr #tcen{top:calc(9% + 54px)!important;transform:translateX(-50%) scale(.66)!important;transform-origin:top center;width:min(330px,90%)!important}
+.vr #prompt{bottom:25%!important;max-width:84%!important;overflow:hidden;text-overflow:ellipsis}
+.vr #toasts{top:auto!important;bottom:33%!important;width:84%!important}
+.vr #lvl{top:30%!important}.vr #lvl h2{font-size:30px!important}.vr #lvl p{font-size:14px!important}
+#vrcur{position:absolute;left:-8px;top:-8px;width:16px;height:16px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px rgba(0,0,0,.55);z-index:99}
 #fade{position:fixed;inset:0;z-index:60;background:#000;opacity:0;pointer-events:none;transition:opacity .35s}
 </style>
 <div id="title"><div class="card"><h1>THE <b>SWEATSHOP</b></h1><p class="tag">You're the boss. Walk the floor, bonk the slackers, pay the wages, take over the tower.</p>
@@ -237,7 +253,7 @@ const pmrem=new THREE.PMREMGenerator(R3);scene.environment=pmrem.fromScene(new R
 let Q='high',QSET=null;try{QSET=localStorage.getItem('ss3d_q')}catch(e){}Q=QSET||(TOUCH?'low':'high');
 let SENS=.0022,CAP30=false;try{SENS=+localStorage.getItem('ss3d_s')||SENS;MUTE=localStorage.getItem('ss3d_m')=='1';CAP30=localStorage.getItem('ss3d_bs')=='1'}catch(e){}
 const STANDALONE=matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches||navigator.standalone===true;
-const buzz=ms=>{try{if(TOUCH&&navigator.vibrate)navigator.vibrate(ms)}catch(e){}};
+const buzz=ms=>{try{if(TOUCH&&navigator.vibrate)navigator.vibrate(ms)}catch(e){}try{rumble(ms*2,.6)}catch(e){}};
 let instEv=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;try{instReady()}catch(_){}});
 addEventListener('appinstalled',()=>{instEv=null;try{instDone()}catch(_){}});
 let RS=1,showFps=false;try{showFps=localStorage.getItem('ss3d_f')=='1'}catch(e){}
@@ -569,6 +585,7 @@ addEventListener('keydown',e=>{if(e.target.tagName=='INPUT'){if(e.key=='Enter')$
  const k=e.key.toLowerCase();if($('ask').style.display=='flex'){if(k=='escape')$('askN').click();return}if(anyModal()){if(k=='escape'||k=='tab'){e.preventDefault();closeM(true)}return}if(!started)return;
  if([' ','arrowup','arrowdown','arrowleft','arrowright','tab'].includes(k))e.preventDefault();keys[k]=true;if(e.repeat)return;au();
  if(k=='e'||k==' ')act();else if(k=='f')manage();else if(k=='r')fixTarget();else if(k=='1')M.elev();else if(k=='2')M.pay();else if(k=='3')M.sal();else if(k=='4')M.bat();else if(k=='h')M.help();else if(k=='p'&&(S.ph.u||S.fl[9].u))M.ph()});
+addEventListener('keydown',e=>{if(!VR||!started||anyModal())return;const k=e.key.toLowerCase();if(k=='enter')act();if(!vrSmooth&&!e.repeat&&(k=='arrowleft'||k=='arrowright'))vrTurn(k=='arrowleft'?1:-1)});
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
 if(TOUCH){document.body.classList.add('touch');$('touch').style.display='block';const tp={};
  const zl=$('zl'),zr=$('zr'),jy=$('joy'),kn=$('knob');
@@ -586,19 +603,20 @@ function collide(x,z,r){const inCab=P.x<-RW,open=doorOpen()>.85,gap=DOORW-r+.06;
  x=clamp(x,-RW+r,RW-r);z=clamp(z,-RD+r,RD-r);
  for(let it=0;it<2;it++)for(const b of COL){const cx=clamp(x,b[0],b[2]),cz=clamp(z,b[1],b[3]),dx=x-cx,dz=z-cz,d2=dx*dx+dz*dz;if(d2<r*r){if(d2>1e-9){const d=Math.sqrt(d2);x=cx+dx/d*r;z=cz+dz/d*r}else{const l=x-b[0],rr=b[2]-x,t=z-b[1],bb=b[3]-z,m=Math.min(l,rr,t,bb);if(m==l)x=b[0]-r;else if(m==rr)x=b[2]+r;else if(m==t)z=b[1]-r;else z=b[3]+r}}}
  return[x,z]}
-function movePlayer(dt){if(lookDX||lookDY){if(!anyModal())look(lookDX,lookDY,SENS);lookDX=lookDY=0}let mx=0,mz=0;
- if(started&&!anyModal()){const tr=(keys.arrowleft?1:0)-(keys.arrowright?1:0);if(tr)yaw+=tr*2.6*dt;
+function movePlayer(dt){if(lookDX||lookDY){if(!anyModal()&&!VR)look(lookDX,lookDY,SENS);lookDX=lookDY=0}let mx=0,mz=0;
+ if(VR&&vrSmooth&&started&&!anyModal()){const tr=(keys.arrowleft?1:0)-(keys.arrowright?1:0);if(tr)vrBase+=tr*2*dt}
+ if(started&&!anyModal()&&!VR){const tr=(keys.arrowleft?1:0)-(keys.arrowright?1:0);if(tr)yaw+=tr*2.6*dt;
   const tp=(keys.arrowup?1:0)-(keys.arrowdown?1:0);if(tp)pitch=clamp(pitch+tp*1.6*dt,-1.25,1.25);
   if(steer()&&overCv&&mouseX>=0){const nx=mouseX/innerWidth*2-1,ny=mouseY/innerHeight*2-1,zx=.42,zy=.5,ax=Math.abs(nx),ay=Math.abs(ny);
    if(ax>zx){const k=Math.min(1,(ax-zx)/(1-zx-.04));yaw-=Math.sign(nx)*k*k*2.6*dt*SENS/.0022}
    if(ay>zy){const k=Math.min(1,(ay-zy)/(1-zy-.04));pitch=clamp(pitch-Math.sign(ny)*k*k*1.3*dt*SENS/.0022,-1.1,1.1)}}}
- if(started&&!anyModal()){mz=(keys.w?1:0)-(keys.s?1:0);mx=(keys.d?1:0)-(keys.a?1:0);if(TOUCH){mx+=joy.x;mz-=joy.y}}
- const l=Math.hypot(mx,mz);if(l>1){mx/=l;mz/=l}if((P.sit||P.zoom)&&l>.25){if(P.sit)standUp();else stopZoom()}if(P.sit||P.zoom){mx=mz=0}const spd=(keys.shift||run)?5.2:3.2,sy=Math.sin(yaw),cy=Math.cos(yaw);
+ if(started&&!anyModal()){mz=(keys.w||VR&&keys.arrowup?1:0)-(keys.s||VR&&keys.arrowdown?1:0);mx=(keys.d?1:0)-(keys.a?1:0);if(TOUCH&&!VR){mx+=joy.x;mz-=joy.y}if(gpOn){mx+=gpLX;mz-=gpLY}if(VR&&vrWalk)mz+=1}
+ const l=Math.hypot(mx,mz);if(l>1){mx/=l;mz/=l}if((P.sit||P.zoom)&&l>.25){if(P.sit)standUp();else stopZoom()}if(P.sit||P.zoom){mx=mz=0}const spd=(keys.shift||run||gpRun)?5.2:3.2,sy=Math.sin(yaw),cy=Math.cos(yaw);
  const tvx=(-sy*mz+cy*mx)*spd,tvz=(-cy*mz-sy*mx)*spd,k=Math.min(1,dt*10);P.vx+=(tvx-P.vx)*k;P.vz+=(tvz-P.vz)*k;
  const[nx,nz]=inPH?collidePH(P.x+P.vx*dt,P.z+P.vz*dt,.32):collide(P.x+P.vx*dt,P.z+P.vz*dt,.32);P.y+=(P.ty-P.y)*Math.min(1,dt*14);const rv=Math.hypot(nx-P.x,nz-P.z)/Math.max(dt,1e-4);if(!P.sit&&!P.zoom){P.x=nx;P.z=nz}if(rv<.3){P.vx*=.5;P.vz*=.5}
  if(l>.2&&rv<.05&&!P.sit&&!P.zoom&&!elevTravel){stuckT+=dt;if(stuckT>.7){stuckT=0;unstick()}}else stuckT=0;
  const sp=Math.hypot(P.vx,P.vz);P.bob+=sp*dt*2.3;const st=Math.floor(P.bob/Math.PI);if(st!=P.lastStep&&sp>1){P.lastStep=st;sfx.step()}
- P.kick*=Math.exp(-dt*14);cam.position.set(P.x,P.y+EYE+Math.abs(Math.cos(P.bob))*.022*Math.min(1,sp/3)-.011,P.z);cam.rotation.set(clamp(pitch+P.kick*.5,-1.3,1.3),yaw,0);cam.updateMatrixWorld();
+ P.kick*=Math.exp(-dt*14);if(VR){cam.position.set(P.x,P.y+EYE,P.z);cam.rotation.set(pitch,yaw,vrRoll)}else{cam.position.set(P.x,P.y+EYE+Math.abs(Math.cos(P.bob))*.022*Math.min(1,sp/3)-.011,P.z);cam.rotation.set(clamp(pitch+P.kick*.5,-1.3,1.3),yaw,0)}cam.updateMatrixWorld();
  if(P.pend){P.pend.t-=dt;if(P.pend.t<=0){const f=P.pend.fn;P.pend=null;f()}}
  if(gift&&gift.f==cur&&!inPH&&Math.hypot(P.x-gift.x,P.z-gift.z)<.9)collectGift()}
 
@@ -728,7 +746,7 @@ function ui(force){setTxt('coins',fmt(S.coins));setTxt('cps',fmt(cpsTot)+'/s');s
   if(p.textContent!==h)p.textContent=h;p.className='hud'+(cl?' '+cl:'');p.style.display=h?'block':'none';
   const o=$('otb');if(S.ot>0){o.style.display='block';o.textContent='⚡ Overtime ×2 · '+Math.ceil(S.ot)+'s'}else o.style.display='none'}
  if(curM&&(!pdn||force)){const h=curM();if(h!==mH||force){mH=h;$('mc').innerHTML=h}}}
-function updPrompt(){const t=TGT,pr=$('prompt');let s='';const K=TOUCH?'':'[E] ',KF=TOUCH?'👔':'[F]';
+function updPrompt(){const t=TGT,pr=$('prompt');let s='';const K=gpOn?'Ⓐ ':TOUCH?'':'[E] ',KF=gpOn?'Ⓧ':TOUCH?'👔':'[F]';
  if(inPH&&(P.sit||P.zoom))s=(TOUCH?'':'[E] ')+(P.zoom?'Stop looking':'Stand up')+(TOUCH?' · or just move':'');
  else if(t){if(t.k=='ph'){const L=LS[t.i],e=phEq(L),a=PHI[L.k];s=e<0?K+L.e+' Decorate · '+L.n:a?K+a[1]+' · '+KF+' change':K+L.e+' '+L.it[e][0]+' · change'}else if(t.k=='elev')s=K+'🛗 Elevator';else if(t.k=='arm')s=K+'🏏 Bat Armory';else if(t.k=='pay')s=K+'🧾 Payroll';else if(t.k=='gift')s=K+'🎁 Grab the gift!';
   else{const d=S.fl[cur].d[t.j],v=DV[t.j];if(!d.o)s=K+'Build desk · '+fmt(deskCost())+' 🪙';else if(d.br)s=K+'Reboot PC '+d.fx+'/3'+(TOUCH?'':' · [R] IT '+fmt(200*Math.pow(4,cur)));else if(!d.w)s=K+'Hire a worker · '+KF+' sell desk';else if(v.vs!='seat'||d.aw>0)s=(d.ab?'🍔 At lunch':'☕ On a break')+' · '+KF+' manage';else if(d.up>=STRIKE)s='🪧 On strike · '+KF+' pay wages';else if(d.slk>0)s=K+'BONK the slacker! ×3 · '+KF+' manage';else s=K+'Bonk · '+KF+' manage'}}
@@ -912,7 +930,7 @@ function updPH(dt){
   if(pr.spin){pr.spin.rotation.y+=dt*(s.k=='car'?(boost?2.6:.22):s.k=='sculpt'?(e==3?.45:.9)*(boost?7:1):.5);if(s.k=='car')pr.spin.position.y=boost?Math.abs(Math.sin(T*55))*.012:0}
   if(pr.bob)pr.bob.position.y=Math.sin(T*1.6)*.06*(boost?3:1);
   if(pr.swim){const u=pr.swim.userData;u.ph=(u.ph||0)+dt*(boost?4:1);if(s.k=='aqua'&&e==1)pr.swim.rotation.y=u.ph*.25;else{pr.swim.position.x=Math.sin(u.ph*.35)*(e==2?.5:.25);pr.swim.position.y=Math.sin(u.ph*.6)*.03}}});
- if(P.zoom){const f=16;if(Math.abs(cam.fov-f)>.05){cam.fov+=(f-cam.fov)*Math.min(1,dt*6);cam.updateProjectionMatrix()}}
+ if(P.zoom&&!VR){const f=16;if(Math.abs(cam.fov-f)>.05){cam.fov+=(f-cam.fov)*Math.min(1,dt*6);cam.updateProjectionMatrix()}}
  if(P.sit&&P.sit.k=='piano'&&T>phNoteT){const ch=MEL[(phNote/6|0)%4],f=ch[phNote%6]*(P.sit.e==2?2:1);tone(f,.9,'triangle',.07);tone(f*2,.5,'sine',.025);if(phNote%6==0)tone(ch[0]/2,1.6,'triangle',.06);phNote++;phNoteT=T+.26}
  // empty-spot markers + labels
  const fw=_lp.set(-Math.sin(yaw),0,-Math.cos(yaw)),pul=.55+.35*Math.sin(T*3);
@@ -971,6 +989,106 @@ function phBuy(i,t){const s=LS[i],c=s.it[t][1];if(S.coins<c||((S.ph.o[s.k]||0)>>
  if(inPH){const b=LV[i].box,cc=b.getCenter(_hv);burst(cc.x,Math.min(b.max.y,s.p[1]+1.5),cc.z,26)}toast('✨ '+s.it[t][0]+' placed! +'+Math.round(LBON[t]*100)+'% income',0,3500);save();ui(1)})}
 function phSet(i,t){const s=LS[i];if(t>=0&&!((S.ph.o[s.k]||0)>>t&1))return;S.ph.e[s.k]=t;phSync(i);save();ui(1)}
 
+/* ================= CONTROLLERS + VR BOX (both off unless used) ================= */
+let gpOn=false,gpLast=0,gpName='',gpPrev={},gpRep={k:'',t:0},gpF=null,gpFk='',gpLX=0,gpLY=0,gpRun=false,gpAnn=false;
+let VR=false,vrLens=0,vrFov=88,vrSmooth=false,vrBase=0,vrRef=null,vrRoll=0,vrOri=null,vrOriT=0,vrWake=null,vrWalk=false,vrTapT=0,vrTapTm=0,vrGz=null,vrCur={x:0,y:0,lx:0,ly:0},vrMir=null,vrDirty=false,vrMirT=0,vrSaved=[];
+try{vrLens=+localStorage.getItem('ss3d_vl')||0;vrFov=+localStorage.getItem('ss3d_vf')||88;vrSmooth=localStorage.getItem('ss3d_vt')=='1'}catch(e){}
+const gpDZ=v=>Math.abs(v)<.2?0:(v-Math.sign(v)*.2)/.8;
+function padNow(){let g=null;try{for(const p of(navigator.getGamepads?navigator.getGamepads():[]))if(p&&p.connected&&(!g||p.timestamp>g.timestamp))g=p}catch(e){}return g}
+addEventListener('gamepadconnected',e=>{gpName=(e.gamepad.id||'Controller').replace(/\(.*?\)/g,'').trim().slice(0,40)||'Controller';toast('🎮 Controller connected · press any button',0,3000)});
+addEventListener('gamepaddisconnected',()=>{if(!padNow()){gpOn=false;gpLX=gpLY=0;gpRun=false;document.body.classList.remove('pad');setGpF(null);toast('🎮 Controller disconnected',0,2500)}});
+addEventListener('touchstart',()=>{if(gpOn&&!VR)document.body.classList.remove('pad')},{passive:true});
+function padRead(g){const std=g.mapping=='standard',B=i=>{const b=g.buttons[i];return !!b&&(b.pressed||b.value>.5)},A=i=>g.axes[i]||0;
+ let lx=gpDZ(A(0)),ly=gpDZ(A(1)),rx=0,ry=0;if(g.axes.length>=4){rx=gpDZ(A(2));ry=gpDZ(A(3))}
+ if(!std&&g.axes.length>=6&&!rx&&!ry){rx=gpDZ(A(3));ry=gpDZ(A(4))}
+ let U=B(12),D=B(13),L=B(14),R=B(15);
+ if(!std&&g.axes.length>=10){const h=A(9);if(h>=-1.05&&h<=1.05&&Math.abs(h)>.01&&h<1.2){U=U||h<-.7||h>.9;R=R||(h>-.7&&h<-.1);D=D||(h>-.1&&h<.5);L=L||(h>.5&&h<.95)}}
+ return{lx,ly,rx,ry,A:B(0),B:B(1),X:B(2),Y:B(3),LB:B(4),RB:B(5),LT:B(6)||(g.buttons[6]&&g.buttons[6].value>.35),RT:B(7)||(g.buttons[7]&&g.buttons[7].value>.35),BK:B(8),ST:B(9),L3:B(10),R3:B(11),U,D,L,R}}
+Object.assign(sfx,{tick(){tone(880,.035,'square',.018)}});
+function rumble(ms,s){const g=padNow();try{if(gpOn&&g&&g.vibrationActuator&&g.vibrationActuator.playEffect)g.vibrationActuator.playEffect('dual-rumble',{duration:ms,strongMagnitude:s||.5,weakMagnitude:(s||.5)*.7})}catch(e){}}
+// ---- focus for menus / title / dialogs
+function uiRoot(){if($('ask').style.display=='flex')return $('ask');if($('bk').style.display=='flex')return $('bk');if($('ov').style.display=='flex')return $('ov');if(!started&&$('title').style.display!='none')return $('title');return null}
+function focusables(){const r=uiRoot();if(!r)return[];return[...r.querySelectorAll('button,.tile')].filter(e=>!e.disabled&&e.offsetParent!==null&&e.getClientRects().length)}
+function fkey(e){return (e.id||'')+'|'+(e.getAttribute('onclick')||'')+'|'+e.textContent.trim().slice(0,24)}
+function setGpF(e){if(gpF&&gpF!==e)gpF.classList.remove('gpf');gpF=e;if(e){e.classList.add('gpf');gpFk=fkey(e);try{e.scrollIntoView({block:'nearest'})}catch(x){}}}
+function ensureF(){const L=focusables();if(!L.length){if(gpF)setGpF(null);return L}if(gpF&&L.includes(gpF))return L;const k=L.find(e=>fkey(e)==gpFk);const body=L.filter(e=>e.id!='mx');setGpF(k||body.find(e=>e.id=='go'||e.id=='askY')||body[0]||L[0]);return L}
+function moveF(dx,dy){const L=ensureF();if(!gpF||L.length<2)return;const a=gpF.getBoundingClientRect(),ax=a.left+a.width/2,ay=a.top+a.height/2;let best=null,bs=1e9;
+ for(const e of L){if(e===gpF)continue;const b=e.getBoundingClientRect(),bx=b.left+b.width/2,by=b.top+b.height/2,vx=bx-ax,vy=by-ay,along=vx*dx+vy*dy;if(along<=4)continue;const perp=Math.abs(vx*dy-vy*dx),sc=along+perp*2.2;if(sc<bs){bs=sc;best=e}}
+ if(best){setGpF(best);sfx.tick&&sfx.tick()}}
+function pressF(){ensureF();if(gpF){const e=gpF;e.classList.add('gpp');setTimeout(()=>e.classList.remove('gpp'),120);e.click()}}
+function backF(){if($('ask').style.display=='flex')return $('askN').click();if($('ov').style.display=='flex')return closeM(true)}
+// ---- per frame
+function pollPad(dt){const g=padNow();gpLX=gpLY=0;gpRun=false;if(!g)return;const s=padRead(g),now=performance.now();
+ const any=s.A||s.B||s.X||s.Y||s.LB||s.RB||s.LT||s.RT||s.ST||s.BK||s.U||s.D||s.L||s.R||Math.abs(s.lx)+Math.abs(s.ly)+Math.abs(s.rx)+Math.abs(s.ry)>.3;
+ if(any){gpLast=now;if(!gpOn){gpOn=true;gpName=gpName||(g.id||'Controller').replace(/\(.*?\)/g,'').trim().slice(0,40);document.body.classList.add('pad');if(!gpAnn){gpAnn=true;toast('🎮 Controller ready · Ⓐ use · Ⓑ back · Ⓧ manage · ☰ menu',0,4500)}}}
+ if(!gpOn){gpPrev=s;return}
+ const pr=k=>s[k]&&!gpPrev[k];
+ if(!TOUCH&&$('lockov').style.display=='flex'&&now-gpLast<200)$('lockov').style.display='none';
+ const modal=!!uiRoot();
+ if(modal){// menu navigation
+  const dir=s.U||s.ly<-.6?'u':s.D||s.ly>.6?'d':s.L||s.lx<-.6?'l':s.R||s.lx>.6?'r':'';
+  if(dir){if(gpRep.k!==dir){gpRep={k:dir,t:now+380};moveF(...{u:[0,-1],d:[0,1],l:[-1,0],r:[1,0]}[dir])}else if(now>gpRep.t){gpRep.t=now+130;moveF(...{u:[0,-1],d:[0,1],l:[-1,0],r:[1,0]}[dir])}}else gpRep.k='';
+  ensureF();if(pr('A')||pr('RT'))pressF();if(pr('B'))backF();if(pr('ST')&&$('ov').style.display=='flex')closeM(true);
+  if(Math.abs(s.ry)>.1){const mb=$('ov').querySelector('.mb')||$('mc');if(mb)mb.scrollTop+=s.ry*900*dt}}
+ else{if(gpF)setGpF(null);
+  if(started){gpLX=s.lx+(s.R?1:0)-(s.L?1:0);gpLY=s.ly+(s.D?1:0)-(s.U?1:0);gpRun=s.LT||s.L3;
+   if(VR){if(vrSmooth||!vrOri){vrBase-=s.rx*2.2*dt}else{if(Math.abs(s.rx)>.7&&!gpPrev.snap){s.snap=1;vrTurn(-Math.sign(s.rx))}else if(Math.abs(s.rx)>.3&&gpPrev.snap)s.snap=1}
+    if(!vrOri&&Math.abs(s.ry)>.05)pitch=clamp(pitch-s.ry*1.6*dt,-1.25,1.25)}
+   else if(!anyModal()){const k=SENS/.0022;yaw-=s.rx*Math.abs(s.rx)*3.0*dt*k*(P.zoom?.25:1);pitch=clamp(pitch-s.ry*Math.abs(s.ry)*1.9*dt*k*(P.zoom?.25:1),-1.25,1.25)}
+   if(pr('A')||pr('RT'))act();if(pr('X')||pr('RB'))manage();if(pr('Y'))M.elev();if(pr('ST'))M.menu();if(pr('BK'))M.help();if(pr('LB'))M.pay();
+   if(pr('B')){if(P.sit)standUp();else if(P.zoom)stopZoom();else fixTarget()}
+   if(pr('R3')&&VR)vrRecenter()}
+  else if(pr('A')||pr('ST')){ensureF();pressF()}}
+ gpPrev=s}
+// ---- VR box
+const vrCL=new THREE.PerspectiveCamera(),vrCR=new THREE.PerspectiveCamera(),_vq=new THREE.Quaternion(),_ve=new THREE.Euler(),_vq1=new THREE.Quaternion(-Math.sqrt(.5),0,0,Math.sqrt(.5)),_vz=new THREE.Vector3(0,0,1),_vq0=new THREE.Quaternion(),_vs=new THREE.Vector2();
+const vrRet=new THREE.Mesh(new THREE.RingGeometry(.016,.026,28),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.85,depthTest:false,depthWrite:false}));vrRet.renderOrder=999;vrRet.position.set(0,0,-2);vrRet.visible=false;cam.add(vrRet);
+function onOri(e){if(e.alpha==null&&e.beta==null)return;vrOri={a:e.alpha||0,b:e.beta||0,g:e.gamma||0};vrOriT=performance.now()}
+function vrHead(){if(!vrOri){yaw=vrBase;vrRoll=0;return}const D=Math.PI/180,o=((screen.orientation&&screen.orientation.angle)||window.orientation||0)*D;
+ _ve.set(vrOri.b*D,vrOri.a*D,-vrOri.g*D,'YXZ');_vq.setFromEuler(_ve);_vq.multiply(_vq1);_vq.multiply(_vq0.setFromAxisAngle(_vz,-o));_ve.setFromQuaternion(_vq,'YXZ');
+ if(vrRef===null){vrRef=_ve.y;vrBase=yaw}yaw=vrBase+(_ve.y-vrRef);pitch=clamp(_ve.x,-1.45,1.45);vrRoll=_ve.z}
+function vrTurn(d){vrBase+=d*Math.PI/6;sfx.tick&&sfx.tick()}
+function vrRecenter(){vrRef=null;toast('🥽 View recentred',0,1500)}
+function eyeCam(c,side){c.fov=cam.fov;c.aspect=cam.aspect/2;c.near=cam.near;c.far=cam.far;c.updateProjectionMatrix();c.projectionMatrix.elements[8]=side*vrLens;c.projectionMatrixInverse.copy(c.projectionMatrix).invert();
+ c.position.copy(cam.position);c.quaternion.copy(cam.quaternion);c.translateX(side*.032);c.updateMatrixWorld()}
+function renderVR(){R3.getSize(_vs);const w=_vs.x,h=_vs.y;R3.setScissorTest(true);
+ eyeCam(vrCL,-1);R3.setScissor(0,0,w/2,h);R3.setViewport(0,0,w/2,h);R3.render(scene,vrCL);
+ eyeCam(vrCR,1);R3.setScissor(w/2,0,w/2,h);R3.setViewport(w/2,0,w/2,h);R3.render(scene,vrCR);
+ R3.setScissorTest(false);R3.setViewport(0,0,w,h)}
+const VRIDS=['labels','tl','tcen','tr','pay','fps','prompt','toasts','lvl','ov','ask','bk','title','lockov'];
+function vrWrap(on){if(on){let w=$('vrL');if(!w){w=document.createElement('div');w.id='vrL';document.body.appendChild(w)}
+  const set=new Set(VRIDS);vrSaved=VRIDS.map(id=>{const e=$(id);if(!e)return null;let n=e.nextSibling;while(n&&n.id&&set.has(n.id))n=n.nextSibling;return{e,p:e.parentNode,n}}).filter(Boolean);
+  for(const s of vrSaved)w.appendChild(s.e);const c=document.createElement('div');c.id='vrcur';w.appendChild(c);
+  let r=$('vrR');if(!r){r=document.createElement('div');r.id='vrR';document.body.appendChild(r)}
+  vrMir=new MutationObserver(()=>vrDirty=true);vrMir.observe(w,{subtree:true,childList:true,attributes:true,characterData:true});vrDirty=true}
+ else{if(vrMir){vrMir.disconnect();vrMir=null}for(const s of vrSaved){if(s.n&&s.n.parentNode===s.p)s.p.insertBefore(s.e,s.n);else s.p.appendChild(s.e)}vrSaved=[];
+  for(const id of['vrL','vrR'])$(id)&&$(id).remove()}}
+function vrMirror(){const w=$('vrL'),r=$('vrR');if(!w||!r)return;const c=w.cloneNode(true);c.removeAttribute('id');r.replaceChildren(...c.childNodes);
+ const a=w.querySelectorAll('.mb,#mc'),b=r.querySelectorAll('.mb,#mc');a.forEach((e,i)=>{if(b[i])b[i].scrollTop=e.scrollTop})}
+async function vrStart(){closeM();if(VR)return;VR=true;vrRef=null;vrOri=null;vrRoll=0;vrBase=yaw;document.body.classList.add('vr');vrWrap(true);
+ try{if(typeof DeviceOrientationEvent!='undefined'&&typeof DeviceOrientationEvent.requestPermission=='function')await DeviceOrientationEvent.requestPermission()}catch(e){}
+ addEventListener('deviceorientation',onOri);try{if(TOUCH||document.fullscreenElement==null)goFull()}catch(e){}try{lockLand()}catch(e){}
+ try{if(navigator.wakeLock)vrWake=await navigator.wakeLock.request('screen')}catch(e){}
+ vrOriT=performance.now();setTimeout(()=>{if(VR&&!vrOri)toast('🥽 No motion sensor found here · use the right stick or arrows to look',1,5000)},2000);
+ toast('🥽 VR box on · put your phone in the headset. Tap = use, hold = walk, or use a controller.',0,6000)}
+function vrStop(){if(!VR)return;VR=false;vrWalk=false;removeEventListener('deviceorientation',onOri);vrOri=null;vrRoll=0;document.body.classList.remove('vr');vrWrap(false);
+ R3.setScissorTest(false);lastW=0;resize();vrRet.visible=false;try{vrWake&&vrWake.release()}catch(e){}vrWake=null;pitch=0;toast('🥽 VR box off',0,2000)}
+function vrFrame(dt){if(cam.fov!==vrFov){cam.fov=vrFov;cam.updateProjectionMatrix()}
+ const modal=!!uiRoot();vrRet.visible=started&&!modal;if(vrRet.visible){const t=!!TGT;vrRet.material.color.setHex(t?0xf6c343:0xffffff);vrRet.scale.setScalar(t?1.4:1)}
+ // gaze cursor for menus
+ const cur=$('vrcur');if(modal){const half=innerWidth/2,H=innerHeight;if(!vrGz)vrGz={y:yaw,p:pitch};
+  const x=clamp(half/2+(vrGz.y-yaw)*half/1.0,12,half-12),y=clamp(H/2-(pitch-vrGz.p)*H/.9,12,H-12);
+  if(cur){cur.style.display='block';cur.style.transform=`translate(${x|0}px,${y|0}px)`}
+  if(vrOri&&Math.hypot(x-vrCur.lx,y-vrCur.ly)>3){vrCur.lx=x;vrCur.ly=y;let best=null,bd=46;for(const e of focusables()){const b=e.getBoundingClientRect(),dx=Math.max(b.left-x,0,x-b.right),dy=Math.max(b.top-y,0,y-b.bottom),d=Math.hypot(dx,dy);if(d<bd){bd=d;best=e}}if(best&&best!==gpF)setGpF(best)}
+  const mb=$('ov').style.display=='flex'?$('ov').querySelector('.mb'):null;if(mb&&vrOri){const b=mb.getBoundingClientRect();if(y<b.top+30&&y>b.top-40)mb.scrollTop-=260*dt;else if(y>b.bottom-30&&y<b.bottom+40)mb.scrollTop+=260*dt}}
+ else{vrGz=null;if(cur)cur.style.display='none'}
+ const now=performance.now();if(vrDirty&&now-vrMirT>110){vrDirty=false;vrMirT=now;vrMirror()}}
+// tap / hold layer (only shown in VR box mode)
+(()=>{const t=document.createElement('div');t.id='vrtap';document.body.appendChild(t);
+ t.addEventListener('pointerdown',e=>{e.preventDefault();au();vrTapT=performance.now();clearTimeout(vrTapTm);vrTapTm=setTimeout(()=>{if(!uiRoot()&&started)vrWalk=true},320)});
+ const up=()=>{clearTimeout(vrTapTm);const was=vrWalk;vrWalk=false;if(was||!vrTapT)return;vrTapT=0;if(uiRoot())pressF();else if(started)act()};
+ t.addEventListener('pointerup',up);t.addEventListener('pointercancel',()=>{clearTimeout(vrTapTm);vrWalk=false;vrTapT=0})})();
+
 /* ================= MENUS ================= */
 const btn=(on,label,fn,cls='')=>`<button class="${cls}" ${on?'':'disabled'} onclick="${fn}">${label}</button>`;
 const M={
@@ -1001,12 +1119,17 @@ const M={
   <div class="row"><div><b>Show FPS</b><p>Frame-rate counter in the corner.</p></div>${btn(1,showFps?'Hide':'Show','G.fps()')}</div>
   <div class="row"><div><b>Sound</b><p>${MUTE?'Muted':'On'}</p></div>${btn(1,MUTE?'Unmute':'Mute','G.mute()')}</div>
   <div class="row"><div><b>🔋 Battery saver</b><p>Caps the game at 30 fps so phones stay cool and last longer. ${CAP30?'On':'Off'}.</p></div>${btn(1,CAP30?'Turn off':'Turn on','G.battery()')}</div>
+  <div class="row"><div><b>🥽 VR box mode</b><p>Split-screen 3D for phone VR headsets. Uses your phone's motion sensor. A Bluetooth controller is recommended.</p></div><div class="bg">${btn(1,VR?'On':'Off','G.vr()',VR?'grn':'')}</div></div>
+  ${VR?`<div class="row"><div><b>Lens spacing</b><p>Adjust until the two pictures line up in your headset · ${vrLens>0?'+':''}${Math.round(vrLens*100)}</p></div><div class="bg">${btn(vrLens>-.3,'−','G.vrLens(-1)')}${btn(vrLens<.3,'+','G.vrLens(1)')}</div></div>
+  <div class="row"><div><b>View size</b><p>${vrFov}°</p></div><div class="bg">${btn(vrFov>70,'−','G.vrFov(-1)')}${btn(vrFov<105,'+','G.vrFov(1)')}</div></div>
+  <div class="row"><div><b>Turning</b><p>${vrSmooth?'Smooth':'Snap (30°): most comfortable'}</p></div><div class="bg">${btn(1,vrSmooth?'Smooth':'Snap','G.vrTurnMode()')}${btn(1,'Recenter','G.vrRecenter()')}</div></div>`:''}
+  <div class="row"><div><b>🎮 Controller</b><p>${gpOn?'Connected: '+(gpName||'controller')+' · Ⓐ use · Ⓑ back · Ⓧ manage · Ⓨ lift · LB payroll · ☰ menu · LT run':'Plug in or pair any game controller, then press a button. It works in menus too.'}</p></div></div>
   <div class="row"><div><b>Look sensitivity</b><p>${(SENS*1000).toFixed(1)}</p></div><div class="bg">${btn(SENS>.0008,'−','G.sens(-1)')}${btn(SENS<.006,'+','G.sens(1)')}</div></div>
   <div class="row"><div><b>💾 Save</b><p>The game also saves itself every few seconds.</p></div>${btn(1,'Save now','G.save()','grn')}</div>
   <div class="row"><div><b>🔄 Restart · keep bat</b><p>Back to Floor 1 with 150 coins, keeping your ${BAT[S.bat].n}.</p></div>${btn(1,'Restart','G.restart(1)','gold')}</div>
   <div class="row"><div><b>🗑️ Wipe everything</b><p>Erases all progress including bats. Can't be undone.</p></div>${btn(1,'Wipe','G.restart(0)','red')}</div>`)},
  menu(){openM('☰ Menu',()=>{const t=(ic,l,fn,sub,hl)=>`<button class="tile${hl?' hl':''}" onclick="${fn}"><i>${ic}</i>${l}${sub?`<small>${sub}</small>`:''}</button>`;const fsOk=!STANDALONE&&document.fullscreenEnabled;
-  return `<div class="tiles">${t('🛗','Elevator',"G.open('elev')",'Floor '+(cur+1))}${t('🧾','Payroll',"G.open('pay')",fmt(totOwed())+' owed',S.fl.some(f=>f.d.some(d=>d.w&&d.up>=STRIKE-2)))}${t('💵','Salaries',"G.open('sal')",SAL[S.sal][0])}${t('🏏','Armory',"G.open('bat')",BAT[S.eq].n)}${(S.ph.u||S.fl[9].u)?t('👑','Penthouse',"G.open('ph')",S.ph.u?'+'+Math.round(PHB*100)+'% income':'Locked'):''}${t('⚙️','Settings',"G.open('set')")}${t('❓','Help',"G.open('help')")}${fsOk?t('⛶',document.fullscreenElement?'Exit full screen':'Full screen','G.fs()'):''}${(instEv||(IS_APP&&!STANDALONE&&TOUCH))?t('📲','Install app','G.install()','',1):''}${t('💾','Save now','G.save()')}</div>`})},
+  return `<div class="tiles">${t('🛗','Elevator',"G.open('elev')",'Floor '+(cur+1))}${t('🧾','Payroll',"G.open('pay')",fmt(totOwed())+' owed',S.fl.some(f=>f.d.some(d=>d.w&&d.up>=STRIKE-2)))}${t('💵','Salaries',"G.open('sal')",SAL[S.sal][0])}${t('🏏','Armory',"G.open('bat')",BAT[S.eq].n)}${VR?t('🥽','Exit VR box','G.vr()'):''}${(S.ph.u||S.fl[9].u)?t('👑','Penthouse',"G.open('ph')",S.ph.u?'+'+Math.round(PHB*100)+'% income':'Locked'):''}${t('⚙️','Settings',"G.open('set')")}${t('❓','Help',"G.open('help')")}${fsOk?t('⛶',document.fullscreenElement?'Exit full screen':'Full screen','G.fs()'):''}${(instEv||(IS_APP&&!STANDALONE&&TOUCH))?t('📲','Install app','G.install()','',1):''}${t('💾','Save now','G.save()')}</div>`})},
  decor(i){const s=LS[i];openM(s.e+' '+s.n,()=>{if(!S.ph.u)return `<div class="info">Unlock the penthouse first (🛗 Elevator).</div>`;const o=S.ph.o[s.k]||0,e=phEq(s);
   return `<div class="info">Everything you buy stays yours and adds a <b>permanent income bonus</b>, even when it's put away. Penthouse bonus now: <b>+${Math.round(PHB*100)}%</b>.</div>`+s.it.map((it,t)=>{const own=o>>t&1;
    return `<div class="row ${e==t?'act':''}"><div><b>${it[0]}</b><p>${it[2]} · +${Math.round(LBON[t]*100)}% income${own&&e!=t?' · owned':''}</p></div>${own?(e==t?btn(1,'Put away',`G.phSet(${i},-1)`):btn(1,'Place','G.phSet('+i+','+t+')','grn')):btn(S.coins>=it[1],fmt(it[1])+' 🪙','G.phBuy('+i+','+t+')','gold')}</div>`}).join('')+`<button style="width:100%;margin-top:12px" onclick="G.open('ph')">👑 All penthouse spots</button>`})},
@@ -1018,6 +1141,8 @@ const M={
   <h4>🧾 Payroll</h4><ul><li>Each worker has a daily wage (1 day = ${DAY}s). ${STRIKE} days unpaid → 🪧 strike. ${QUIT} days → they quit.</li><li>Pay at the green Payroll kiosk, with F on a worker, or hire 👮 HR (20K) to pay automatically.</li></ul>
   <h4>👮 HR &amp; 📹 cameras</h4><ul><li>HR walks the floor with a red vision cone. Get seen bonking and he fines you.</li><li>From Floor 2, cameras sweep red spotlights across the floor. Don't bonk while standing in one.</li></ul>
   <h4>🛗 Floors &amp; 🪑 desks</h4><ul><li>Walk into the elevator to pick a floor and ride up.</li><li>Look at an empty desk and press F (Manage) to sell it for what you paid.</li><li>In the Armory, equip any bat you own.</li></ul>
+  <h4>🎮 Controllers</h4><ul><li>Any game controller works. Plug it in or pair it, then press a button.</li><li>Left stick moves, right stick looks. Ⓐ use / bonk, Ⓑ back or stand up, Ⓧ manage, Ⓨ lift, LB payroll, ☰ menu, LT run.</li><li>In menus: D-pad or stick to move, Ⓐ to choose, Ⓑ to go back.</li></ul>
+  <h4>🥽 VR box</h4><ul><li>Turn it on in ⚙️ Settings, then put your phone in the headset.</li><li>Look around by moving your head. Tap the screen to use things, hold to walk, or use a controller.</li><li>In menus, the white dot follows your head. Tap to choose.</li></ul>
   <h4>👑 Penthouse</h4><ul><li>Own Floor 10 to unlock the penthouse at the top of the tower.</li><li>Climb the spiral stairs to the mezzanine. Walk up to a glowing spot to decorate.</li><li>Every item you own adds a permanent income bonus.</li></ul>
   <h4>💥 Crashes, 🎁 gifts, 🌙 nights</h4><ul><li>Crashed PCs show a blue screen: hit them 3× to reboot, press R to pay for IT, or hire IT Support.</li><li>Gift boxes appear now and then. Walk into one within 15s.</li><li>At night more workers doze off. Keep your bat ready.</li></ul>
   <button class="grn" style="width:100%;margin-top:12px" onclick="G.close()">Back to work</button>`)}};
@@ -1039,7 +1164,7 @@ function initTitle(){if(INSTALL_FIRST){$('go').textContent='📲 Install app';$(
 function goFull(){try{const el=document.documentElement;if(!document.fullscreenElement&&el.requestFullscreen)el.requestFullscreen({navigationUI:'hide'}).then(lockLand).catch(()=>{});else if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}}
 window.G={open:k=>M[k](),fs:()=>{goFull();closeM()},install:()=>{closeM();doInstall()},
  battery:()=>{CAP30=!CAP30;try{localStorage.setItem('ss3d_bs',CAP30?'1':'0')}catch(e){}ui(1)},
- sellDesk,fireHR,equip:i=>equipBat(i),hire,fire,payOne,payHR,payAll,hireHR,treat,nameW,buyTier,buyBat,unlockF,goto:i=>gotoFloor(i),gotoPH:()=>gotoPH(),unlockPH:()=>unlockPH(),phBuy:(i,t)=>phBuy(i,t),phSet:(i,t)=>phSet(i,t),open2:i=>M.decor(i),close:()=>closeM(true),save:()=>save(1),
+ sellDesk,fireHR,equip:i=>equipBat(i),hire,fire,payOne,payHR,payAll,hireHR,treat,nameW,buyTier,buyBat,unlockF,goto:i=>gotoFloor(i),vr:()=>{VR?vrStop():vrStart()},vrLens:d=>{vrLens=clamp(Math.round((vrLens+d*.03)*100)/100,-.3,.3);try{localStorage.setItem('ss3d_vl',vrLens)}catch(e){}ui(1)},vrFov:d=>{vrFov=clamp(vrFov+d*4,70,105);try{localStorage.setItem('ss3d_vf',vrFov)}catch(e){}ui(1)},vrTurnMode:()=>{vrSmooth=!vrSmooth;try{localStorage.setItem('ss3d_vt',vrSmooth?'1':'0')}catch(e){}ui(1)},vrRecenter:()=>{vrRecenter();closeM(true)},gotoPH:()=>gotoPH(),unlockPH:()=>unlockPH(),phBuy:(i,t)=>phBuy(i,t),phSet:(i,t)=>phSet(i,t),open2:i=>M.decor(i),close:()=>closeM(true),save:()=>save(1),
  restart:k=>ask(k?'Restart from Floor 1 and keep your <b>'+BAT[S.bat].n+'</b>? Everything else resets.':'<b>Wipe everything?</b> This erases all progress including bats. It cannot be undone.',k?'Restart':'Wipe it all',()=>doRestart(k)),
  relock:()=>{plFail=false;plOk=false;document.body.classList.remove('steer');closeM();lockPointer()},setQ:q=>{Q=q;try{localStorage.setItem('ss3d_q',q)}catch(e){}QSET=q;RS=maxRS();setupQuality();ui(1)},fps:()=>{showFps=!showFps;try{localStorage.setItem('ss3d_f',showFps?'1':'0')}catch(e){}$('fps').style.display=showFps?'block':'none';ui(1)},mute:()=>{MUTE=!MUTE;try{localStorage.setItem('ss3d_m',MUTE?'1':'0')}catch(e){}ui(1)},sens:s=>{SENS=clamp(SENS+s*.0004,.0006,.0064);try{localStorage.setItem('ss3d_s',SENS)}catch(e){}ui(1)}};
 
@@ -1057,14 +1182,14 @@ function governor(dt){if(dt>.5||document.hidden||!started||anyModal())return;ftA
  else if(ftA<1/57&&RS<maxRS()-.01&&T-lastChg>30&&ups<2){RS=Math.min(maxRS(),+(RS+.1).toFixed(2));lastChg=T;ups++;resize()}}
 function loop(now){requestAnimationFrame(loop);if(CAP30&&now-last<31)return;let dt=(now-last)/1000;last=now;const w=Date.now(),gap=(w-wall)/1000;wall=w;if(gap>2)catchUp(gap);dt=Math.min(dt,.05);T+=dt;frame++;
  if(started)sim(dt);else{yaw+=dt*.12}
- movePlayer(dt);TGT=started&&!anyModal()&&frame%2==0?(inPH?findTargetPH():findTarget()):TGT;if(!started||anyModal())TGT=null;
+ pollPad(dt);if(VR)vrHead();movePlayer(dt);TGT=started&&!anyModal()&&frame%2==0?(inPH?findTargetPH():findTarget()):TGT;if(!started||anyModal())TGT=null;
  if(elevTravel&&performance.now()-elevT>6000){elevTravel=false;$('fade').style.opacity=0}
  if(inPH){if(scene.children.length!=ogN)syncOG();updPH(dt)}else{for(let j=0;j<ND;j++)updDesk(j,dt);updHR(dt);if(CAMV.length)updCams(dt)}if(coins.length||coinM.count)updCoins(dt);updVM(dt);if(frame%3==0)lighting(S.tm);sky.position.copy(cam.position);sky.updateMatrix();
  if(!inPH){const pn=!elevTravel&&Math.abs(P.x+RW)<3&&Math.abs(P.z)<1.6,tgt=pn?.68:0,dz=-.36-tgt-W.dl.position.z;if(Math.abs(dz)>.002){W.dl.position.z+=dz*Math.min(1,dt*(pn?3.5:5));W.dr.position.z=-W.dl.position.z}
  if(started&&!elevTravel){if(P.x<-12.4&&!cabPrompted&&!anyModal()){cabPrompted=true;sfx.ding();M.elev()}else if(P.x>-12.05)cabPrompted=false}}
  governor((now-(loop.p||now))/1000);loop.p=now;
  if(shadowDirty){R3.shadowMap.needsUpdate=true;shadowDirty=false}
- R3.render(scene,cam);
+ if(VR){vrFrame(dt);renderVR()}else R3.render(scene,cam);
  if(FT.length)updFT(dt);if(!inPH)updLabels();updPrompt();if(frame%6==0)ui();
  if(showFps){fpsN++;fpsT+=dt;if(fpsT>.5){$('fps').textContent=Math.round(fpsN/fpsT)+' fps · '+Math.round(RS*100)+'% res · '+R3.info.render.calls+' calls';fpsN=0;fpsT=0}}}
 
