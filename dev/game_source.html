@@ -1112,6 +1112,22 @@ function vrCalClose(){vrCal=false;const p=$('vrcal');if(p)p.style.display='none'
  const up=()=>{if(vrCal)return;clearTimeout(vrTapTm);const was=vrWalk;vrWalk=false;if(was||!vrTapT)return;vrTapT=0;if(uiRoot())pressF();else if(started)act()};
  t.addEventListener('pointerup',up);t.addEventListener('pointercancel',()=>{clearTimeout(vrTapTm);vrWalk=false;vrTapT=0})})();
 
+
+// ---- move progress from the single-file version to the app (one tap, no codes)
+const APP_URL='https://idswebflare.github.io/sweatshop-3d/';
+const IN_APP=location.href.startsWith(APP_URL)||location.hostname=='idswebflare.github.io';
+async function packSave(){const j=JSON.stringify(S);try{if(typeof CompressionStream!='undefined'){const st=new Blob([j]).stream().pipeThrough(new CompressionStream('gzip'));const buf=new Uint8Array(await new Response(st).arrayBuffer());let b='';for(let i=0;i<buf.length;i+=8192)b+=String.fromCharCode(...buf.subarray(i,i+8192));return 'z'+btoa(b).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}}catch(e){}return 'j'+btoa(unescape(encodeURIComponent(j))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+async function unpackSave(t){let b=t.slice(1).replace(/-/g,'+').replace(/_/g,'/');while(b.length%4)b+='=';const bin=atob(b);
+ if(t[0]=='z'){const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);const st=new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'));return JSON.parse(await new Response(st).text())}
+ return JSON.parse(decodeURIComponent(escape(bin)))}
+function moveToApp(){ask(`<b>📲 Move to the app</b><br><br>This opens the app with all your progress. From then on, play in the app (you can install it to your home screen).`,'Move my progress',async()=>{save();const url=APP_URL+'#move='+await packSave();const w=window.open(url,'_blank');if(!w)location.href=url;toast('📲 Opening the app with your progress…',0,4000)})}
+async function moveIn(){const h=location.hash;if(!h.startsWith('#move='))return;history.replaceState(null,'',location.pathname+location.search);let m=null;try{m=migrate(await unpackSave(h.slice(6)))}catch(e){console.error(e)}
+ if(!m){toast('Could not read the moved progress. Try the Move button again.',1,6000);return}
+ const has=S.coins>400||S.fl.filter(f=>f.u).length>1||S.fl.reduce((n,f)=>n+f.d.filter(d=>d.w).length,0)>1;
+ const apply=()=>{S=m;cur=0;PHB=phBonus();try{applyFloor()}catch(e){}batMat(S.eq,vmBatMat);save();ui(1);toast('✅ Progress moved! Welcome back, boss.',0,5000)};
+ if(!has)return apply();
+ ask(`<b>📲 Moved progress</b><br><br>This app already has a save. Replace it with the progress you just moved?<br><br>Moved: <b>${fmt(m.coins)} 🪙</b> · ${m.fl.filter(f=>f.u).length} floors<br>Here now: <b>${fmt(S.coins)} 🪙</b> · ${S.fl.filter(f=>f.u).length} floors`,'Use moved progress',apply)}
+
 /* ================= MENUS ================= */
 const btn=(on,label,fn,cls='')=>`<button class="${cls}" ${on?'':'disabled'} onclick="${fn}">${label}</button>`;
 const M={
@@ -1142,6 +1158,7 @@ const M={
   <div class="row"><div><b>Show FPS</b><p>Frame-rate counter in the corner.</p></div>${btn(1,showFps?'Hide':'Show','G.fps()')}</div>
   <div class="row"><div><b>Sound</b><p>${MUTE?'Muted':'On'}</p></div>${btn(1,MUTE?'Unmute':'Mute','G.mute()')}</div>
   <div class="row"><div><b>🔋 Battery saver</b><p>Caps the game at 30 fps so phones stay cool and last longer. ${CAP30?'On':'Off'}.</p></div>${btn(1,CAP30?'Turn off':'Turn on','G.battery()')}</div>
+  ${IN_APP?'':`<div class="row"><div><b>📲 Move to the app</b><p>Carry all your progress into the installable app. One tap, nothing to copy.</p></div><div class="bg">${btn(1,'Move','G.move()','grn')}</div></div>`}
   <div class="row"><div><b>🥽 VR box mode</b><p>Split-screen 3D for phone VR headsets. Uses your phone's motion sensor. A Bluetooth controller is recommended.</p></div><div class="bg">${btn(1,VR?'On':'Off','G.vr()',VR?'grn':'')}</div></div>
   ${VR?`<div class="row"><div><b>Calibrate headset</b><p>Line up the two pictures for your goggles</p></div><div class="bg">${btn(1,'Calibrate','G.vrCal()','grn')}</div></div>
   <div class="row"><div><b>Turning</b><p>${vrSmooth?'Smooth':'Snap (30°): most comfortable'}</p></div><div class="bg">${btn(1,vrSmooth?'Smooth':'Snap','G.vrTurnMode()')}${btn(1,'Recenter','G.vrRecenter()')}</div></div>`:''}
@@ -1151,7 +1168,7 @@ const M={
   <div class="row"><div><b>🔄 Restart · keep bat</b><p>Back to Floor 1 with 150 coins, keeping your ${BAT[S.bat].n}.</p></div>${btn(1,'Restart','G.restart(1)','gold')}</div>
   <div class="row"><div><b>🗑️ Wipe everything</b><p>Erases all progress including bats. Can't be undone.</p></div>${btn(1,'Wipe','G.restart(0)','red')}</div>`)},
  menu(){openM('☰ Menu',()=>{const t=(ic,l,fn,sub,hl)=>`<button class="tile${hl?' hl':''}" onclick="${fn}"><i>${ic}</i>${l}${sub?`<small>${sub}</small>`:''}</button>`;const fsOk=!STANDALONE&&document.fullscreenEnabled;
-  return `<div class="tiles">${t('🛗','Elevator',"G.open('elev')",'Floor '+(cur+1))}${t('🧾','Payroll',"G.open('pay')",fmt(totOwed())+' owed',S.fl.some(f=>f.d.some(d=>d.w&&d.up>=STRIKE-2)))}${t('💵','Salaries',"G.open('sal')",SAL[S.sal][0])}${t('🏏','Armory',"G.open('bat')",BAT[S.eq].n)}${VR?t('🥽','Exit VR box','G.vr()'):''}${(S.ph.u||S.fl[9].u)?t('👑','Penthouse',"G.open('ph')",S.ph.u?'+'+Math.round(PHB*100)+'% income':'Locked'):''}${t('⚙️','Settings',"G.open('set')")}${t('❓','Help',"G.open('help')")}${fsOk?t('⛶',document.fullscreenElement?'Exit full screen':'Full screen','G.fs()'):''}${(instEv||(IS_APP&&!STANDALONE&&TOUCH))?t('📲','Install app','G.install()','',1):''}${t('💾','Save now','G.save()')}</div>`})},
+  return `<div class="tiles">${t('🛗','Elevator',"G.open('elev')",'Floor '+(cur+1))}${t('🧾','Payroll',"G.open('pay')",fmt(totOwed())+' owed',S.fl.some(f=>f.d.some(d=>d.w&&d.up>=STRIKE-2)))}${t('💵','Salaries',"G.open('sal')",SAL[S.sal][0])}${t('🏏','Armory',"G.open('bat')",BAT[S.eq].n)}${VR?t('🥽','Exit VR box','G.vr()'):''}${(S.ph.u||S.fl[9].u)?t('👑','Penthouse',"G.open('ph')",S.ph.u?'+'+Math.round(PHB*100)+'% income':'Locked'):''}${IN_APP?'':t('📲','Move to app','G.move()')}${t('⚙️','Settings',"G.open('set')")}${t('❓','Help',"G.open('help')")}${fsOk?t('⛶',document.fullscreenElement?'Exit full screen':'Full screen','G.fs()'):''}${(instEv||(IS_APP&&!STANDALONE&&TOUCH))?t('📲','Install app','G.install()','',1):''}${t('💾','Save now','G.save()')}</div>`})},
  decor(i){const s=LS[i];openM(s.e+' '+s.n,()=>{if(!S.ph.u)return `<div class="info">Unlock the penthouse first (🛗 Elevator).</div>`;const o=S.ph.o[s.k]||0,e=phEq(s);
   return `<div class="info">Everything you buy stays yours and adds a <b>permanent income bonus</b>, even when it's put away. Penthouse bonus now: <b>+${Math.round(PHB*100)}%</b>.</div>`+s.it.map((it,t)=>{const own=o>>t&1;
    return `<div class="row ${e==t?'act':''}"><div><b>${it[0]}</b><p>${it[2]} · +${Math.round(LBON[t]*100)}% income${own&&e!=t?' · owned':''}</p></div>${own?(e==t?btn(1,'Put away',`G.phSet(${i},-1)`):btn(1,'Place','G.phSet('+i+','+t+')','grn')):btn(S.coins>=it[1],fmt(it[1])+' 🪙','G.phBuy('+i+','+t+')','gold')}</div>`}).join('')+`<button style="width:100%;margin-top:12px" onclick="G.open('ph')">👑 All penthouse spots</button>`})},
@@ -1186,7 +1203,7 @@ function initTitle(){if(INSTALL_FIRST){$('go').textContent='📲 Install app';$(
 function goFull(){try{const el=document.documentElement;if(!document.fullscreenElement&&el.requestFullscreen)el.requestFullscreen({navigationUI:'hide'}).then(lockLand).catch(()=>{});else if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}}
 window.G={open:k=>M[k](),fs:()=>{goFull();closeM()},install:()=>{closeM();doInstall()},
  battery:()=>{CAP30=!CAP30;try{localStorage.setItem('ss3d_bs',CAP30?'1':'0')}catch(e){}ui(1)},
- sellDesk,fireHR,equip:i=>equipBat(i),hire,fire,payOne,payHR,payAll,hireHR,treat,nameW,buyTier,buyBat,unlockF,goto:i=>gotoFloor(i),vr:()=>{VR?vrStop():vrStart()},vrLens:d=>{vrLens=clamp(Math.round((vrLens+d*.03)*100)/100,-.3,.3);try{localStorage.setItem('ss3d_vl',vrLens)}catch(e){}ui(1)},vrFov:d=>{vrFov=clamp(vrFov+d*4,70,105);try{localStorage.setItem('ss3d_vf',vrFov)}catch(e){}ui(1)},vrTurnMode:()=>{vrSmooth=!vrSmooth;try{localStorage.setItem('ss3d_vt',vrSmooth?'1':'0')}catch(e){}ui(1)},vrRecenter:()=>{vrRecenter();closeM(true)},vrCal:()=>vrCalOpen(),gotoPH:()=>gotoPH(),unlockPH:()=>unlockPH(),phBuy:(i,t)=>phBuy(i,t),phSet:(i,t)=>phSet(i,t),open2:i=>M.decor(i),close:()=>closeM(true),save:()=>save(1),
+ sellDesk,fireHR,equip:i=>equipBat(i),hire,fire,payOne,payHR,payAll,hireHR,treat,nameW,buyTier,buyBat,unlockF,goto:i=>gotoFloor(i),move:()=>{closeM();moveToApp()},vr:()=>{VR?vrStop():vrStart()},vrLens:d=>{vrLens=clamp(Math.round((vrLens+d*.03)*100)/100,-.3,.3);try{localStorage.setItem('ss3d_vl',vrLens)}catch(e){}ui(1)},vrFov:d=>{vrFov=clamp(vrFov+d*4,70,105);try{localStorage.setItem('ss3d_vf',vrFov)}catch(e){}ui(1)},vrTurnMode:()=>{vrSmooth=!vrSmooth;try{localStorage.setItem('ss3d_vt',vrSmooth?'1':'0')}catch(e){}ui(1)},vrRecenter:()=>{vrRecenter();closeM(true)},vrCal:()=>vrCalOpen(),gotoPH:()=>gotoPH(),unlockPH:()=>unlockPH(),phBuy:(i,t)=>phBuy(i,t),phSet:(i,t)=>phSet(i,t),open2:i=>M.decor(i),close:()=>closeM(true),save:()=>save(1),
  restart:k=>ask(k?'Restart from Floor 1 and keep your <b>'+BAT[S.bat].n+'</b>? Everything else resets.':'<b>Wipe everything?</b> This erases all progress including bats. It cannot be undone.',k?'Restart':'Wipe it all',()=>doRestart(k)),
  relock:()=>{plFail=false;plOk=false;document.body.classList.remove('steer');closeM();lockPointer()},setQ:q=>{Q=q;try{localStorage.setItem('ss3d_q',q)}catch(e){}QSET=q;RS=maxRS();setupQuality();ui(1)},fps:()=>{showFps=!showFps;try{localStorage.setItem('ss3d_f',showFps?'1':'0')}catch(e){}$('fps').style.display=showFps?'block':'none';ui(1)},mute:()=>{MUTE=!MUTE;try{localStorage.setItem('ss3d_m',MUTE?'1':'0')}catch(e){}ui(1)},sens:s=>{SENS=clamp(SENS+s*.0004,.0006,.0064);try{localStorage.setItem('ss3d_s',SENS)}catch(e){}ui(1)}};
 
@@ -1227,6 +1244,7 @@ async function loadAssets(){const F0={room:'assets/room.json',desk:'assets/desk.
  LMT.floor.channel=1;return A}
 async function start(hot){try{
  let s=null;if(hot&&hot.S)s=migrate(hot.S);if(!s){try{s=migrate(JSON.parse(localStorage.getItem(KEY)))}catch(e){}}if(s)S=s;PHB=phBonus();
+setTimeout(()=>moveIn(),600);addEventListener('hashchange',()=>moveIn());
  await Promise.race([document.fonts?document.fonts.ready:0,new Promise(r=>setTimeout(r,1500))]);
  makeTextures();signMat=new THREE.MeshLambertMaterial({map:TX.strikeSign});const A=await loadAssets();$('ldt').textContent='Setting up the office…';buildPropGeos();buildWorld(A);buildDeskGeos(A);buildDesks();loadCharGeos(A);buildVM();buildGift();scene.add(coinM);buildGrid();
  RS=TOUCH?Math.min(maxRS(),.85):maxRS();setupQuality();applyFloor();lighting(S.tm);cam.position.set(P.x,EYE,P.z);
