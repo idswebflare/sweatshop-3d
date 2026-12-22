@@ -160,6 +160,10 @@ button:not(:disabled):hover{filter:brightness(1.12)}
 #title #alt{font-size:15px;padding:6px 12px;border-radius:8px}
 @media(max-height:560px){#title{padding:10px 16px}#title h1{font-size:34px}#title .tag{display:none}#title .keys{grid-template-columns:auto 1fr auto 1fr;padding:6px 10px;margin:8px 0 10px;font-size:11.5px;gap:4px 8px}#title button{padding:9px 26px;font-size:16px}#title #alt{margin-top:4px;font-size:13px;min-height:32px;padding:4px 10px}#instHelp{margin-top:8px;font-size:12.5px;padding:8px 12px}}
 #lockov{position:fixed;inset:0;z-index:7;display:none;align-items:center;justify-content:center;background:rgba(3,5,10,.35);font:800 22px 'Inter Tight';text-shadow:0 2px 10px #000;cursor:pointer}
+.clf{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 4px}.clf label{flex:1 1 150px;display:flex;flex-direction:column;gap:4px;font:700 12px Inter;color:#9fb0c8}
+.clf input{font:600 16px Inter;padding:10px 12px;border-radius:10px;border:1px solid #2c3b55;background:#0b111c;color:#fff;min-width:0}.clf input:focus{outline:2px solid #f6c343;border-color:transparent}
+.clm{font:500 12.5px Inter;color:#9fb0c8;margin:6px 0 10px;min-height:18px}.clb{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}.clb button{flex:1 1 140px}
+.lbr .lbv{font:800 14px Inter;color:#f6c343;white-space:nowrap}.lbn{text-align:center;font:500 12px Inter;color:#9fb0c8;margin:8px 0 0}
 .gpf{outline:3px solid #5cc8ff!important;outline-offset:2px;box-shadow:0 0 0 6px rgba(92,200,255,.28)!important}.gpp{transform:scale(.96)}
 .pad #touch{display:none!important}
 #vrtap,#vrcur{display:none}
@@ -590,7 +594,8 @@ document.addEventListener('mouseleave',()=>{mouseX=-1;overCv=false});
 addEventListener('mouseup',()=>{if(dragging){if(dragging.m<6){if(dragging.b==0)act();else if(dragging.b==2)manage()}dragging=null}});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 function look(mx,my,s){if(P.zoom)s*=.22;yaw-=mx*s;pitch=clamp(pitch-my*s,-1.25,1.25)}
-addEventListener('keydown',e=>{if(e.target.tagName=='INPUT'){if(e.key=='Enter')$('askY').click();if(e.key=='Escape')$('askN').click();return}
+addEventListener('keydown',e=>{if(e.target.tagName=='INPUT'&&e.target.closest('#ov')){const a=e.target.dataset.enter;if(e.key=='Enter'&&a&&window.G[a])window.G[a]();if(e.key=='Escape')closeM(true);return}
+ if(e.target.tagName=='INPUT'){if(e.key=='Enter')$('askY').click();if(e.key=='Escape')$('askN').click();return}
  const k=e.key.toLowerCase();if($('ask').style.display=='flex'){if(k=='escape')$('askN').click();return}if(anyModal()){if(k=='escape'||k=='tab'){e.preventDefault();closeM(true)}return}if(!started)return;
  if([' ','arrowup','arrowdown','arrowleft','arrowright','tab'].includes(k))e.preventDefault();keys[k]=true;if(e.repeat)return;au();
  if(k=='e'||k==' ')act();else if(k=='f')manage();else if(k=='r')fixTarget();else if(k=='1')M.elev();else if(k=='2')M.pay();else if(k=='3')M.sal();else if(k=='4')M.bat();else if(k=='h')M.help();else if(k=='p'&&(S.ph.u||S.fl[9].u))M.ph()});
@@ -754,7 +759,7 @@ function ui(force){setTxt('coins',fmt(S.coins));setTxt('cps',fmt(cpsTot)+'/s');s
   else if(due&&!S.hr){h='📅 '+due+' worker'+(due>1?'s':'')+' strike in ~'+Math.ceil(minD)+' day'+(minD>1?'s':'')+' unless paid ('+fmt(cst)+' 🪙). Tap to open Payroll.'}
   if(p.textContent!==h)p.textContent=h;p.className='hud'+(cl?' '+cl:'');p.style.display=h?'block':'none';
   const o=$('otb');if(S.ot>0){o.style.display='block';o.textContent='⚡ Overtime ×2 · '+Math.ceil(S.ot)+'s'}else o.style.display='none'}
- if(curM&&(!pdn||force)){const h=curM();if(h!==mH||force){mH=h;$('mc').innerHTML=h}}}
+ if(curM&&(!pdn||force)){const h=curM();if(h!==mH||force){const mc=$('mc'),iv={},fe=document.activeElement&&mc.contains(document.activeElement)?document.activeElement.id:'';mc.querySelectorAll('input[id]').forEach(i=>iv[i.id]=i.value);mH=h;mc.innerHTML=h;for(const k in iv){const i=mc.querySelector('#'+k);if(i)i.value=iv[k]}if(fe){const f=mc.querySelector('#'+fe);if(f)f.focus()}}}}
 function updPrompt(){const t=TGT,pr=$('prompt');let s='';const K=gpOn?'Ⓐ ':TOUCH?'':'[E] ',KF=gpOn?'Ⓧ':TOUCH?'👔':'[F]';
  if(inPH&&(P.sit||P.zoom))s=(TOUCH?'':'[E] ')+(P.zoom?'Stop looking':'Stand up')+(TOUCH?' · or just move':'');
  else if(t){if(t.k=='ph'){const L=LS[t.i],e=phEq(L),a=PHI[L.k];s=e<0?K+L.e+' Decorate · '+L.n:a?K+a[1]+' · '+KF+' change':K+L.e+' '+L.it[e][0]+' · change'}else if(t.k=='elev')s=K+'🛗 Elevator';else if(t.k=='arm')s=K+'🏏 Bat Armory';else if(t.k=='pay')s=K+'🧾 Payroll';else if(t.k=='gift')s=K+'🎁 Grab the gift!';
@@ -1128,6 +1133,62 @@ async function moveIn(){const h=location.hash;if(!h.startsWith('#move='))return;
  if(!has)return apply();
  ask(`<b>📲 Moved progress</b><br><br>This app already has a save. Replace it with the progress you just moved?<br><br>Moved: <b>${fmt(m.coins)} 🪙</b> · ${m.fl.filter(f=>f.u).length} floors<br>Here now: <b>${fmt(S.coins)} 🪙</b> · ${S.fl.filter(f=>f.u).length} floors`,'Use moved progress',apply)}
 
+/* ================= CLOUD SAVE + LEADERBOARD (Supabase) ================= */
+const SB_URL='https://acahkuzugxqhftiofcqg.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFjYWhrdXp1Z3hxaGZ0aW9mY3FnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc5NTYyNzksImV4cCI6MjExMzUzMjI3OX0.f53FA78MfkybpphQyQJJDtWy4qDkrWTDmTbNMiAJWv8';
+let CL={};try{CL=JSON.parse(localStorage.getItem('ss3d_cloud')||'{}')||{}}catch(e){CL={}}
+let clInput=performance.now();for(const ev of['keydown','pointerdown','touchstart','wheel'])addEventListener(ev,()=>clInput=performance.now(),{capture:true,passive:true});
+const clIdle=()=>performance.now()-Math.max(clInput,typeof gpLast=='number'?gpLast:0)>120000;
+let bootDone=false,clBusy=false,clNext=0,clState='',clPend=null,LB={rich:null,fast:null,kind:'rich',t:0,err:''};
+const clKeep=()=>{try{localStorage.setItem('ss3d_cloud',JSON.stringify(CL))}catch(e){}};
+const escH=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function rpc(fn,args,keep){const r=await fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'Content-Type':'application/json',apikey:SB_KEY,Authorization:'Bearer '+SB_KEY},body:JSON.stringify(args),keepalive:!!keep});if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
+function fmtT(s){if(s==null)return '—';s=Math.round(s);const d=s/86400|0,h=s%86400/3600|0,m=s%3600/60|0;return d?`${d}d ${h}h`:h?`${h}h ${m}m`:`${m}m ${s%60}s`}
+function hasProgress(x){return x&&(x.coins>400||x.fl.filter(f=>f.u).length>1||x.fl.reduce((n,f)=>n+f.d.filter(d=>d.w).length,0)>1)}
+function useSave(m,ver){if(inPH)leavePH();if(P.sit)standUp();S=m;cur=0;PHB=phBonus();try{applyFloor()}catch(e){}try{batMat(S.eq,vmBatMat)}catch(e){}if(ver!=null){CL.ver=ver;CL.at=Date.now();clKeep()}save();ui(1)}
+// ---- sync
+async function clSave(force,keep){if(!CL.token||clBusy||clPend&&!force)return;clBusy=true;try{save();const body=JSON.stringify(S);
+  const res=await rpc('ss_save',{p_token:CL.token,p_save:S,p_base:CL.ver||0,p_force:!!force},keep&&body.length<60000);
+  if(res.ok){CL.ver=res.ver;CL.at=Date.now();clKeep();clState='ok'}
+  else if(res.conflict){const m=migrate(res.save);if(m&&clIdle()){useSave(m,res.ver);toast('☁️ Loaded newer progress from your other device',0,3500)}else clChoose({save:res.save,ver:res.ver,at:res.at},'another device saved newer progress')}
+  else if(res.error=='auth'){clState='';const n=CL.name;CL={};clKeep();toast('☁️ Signed out of cloud save. Sign in again as '+escH(n)+'.',1,5000)}
+  else clState='err'}catch(e){clState='offline'}finally{clBusy=false;clNext=performance.now()+30000}}
+async function clCheck(){if(!CL.token)return;try{const res=await rpc('ss_load',{p_token:CL.token});
+  if(res.error=='auth'){CL={};clKeep();return}if(!res.ok)return;CL.name=res.name;
+  if(res.ver>(CL.ver||0)){const m=migrate(res.save);if(!m)return;if(!hasProgress(S)||JSON.stringify(m.fl)==JSON.stringify(S.fl)&&Math.abs(m.coins-S.coins)<1){useSave(m,res.ver);toast('☁️ Loaded your cloud progress',0,3000)}else clChoose({save:res.save,ver:res.ver,at:res.at},'you played on another device')}
+  else clState='ok'}catch(e){console.warn('cloud check',e);clState='offline'}}
+function clChoose(p,why){const m=migrate(p.save);if(!m)return;clPend={m,ver:p.ver};clState='conflict';const fl=x=>x.fl.filter(f=>f.u).length;
+ openM('☁️ Which progress?',()=>`<div class="info">${escH(why[0].toUpperCase()+why.slice(1))}. Pick the progress to keep. The other one is replaced.</div>
+  <div class="row"><div><b>☁️ Cloud</b><p>${fmt(m.coins)} 🪙 · ${fl(m)} floors${p.at?' · saved '+new Date(p.at).toLocaleString():''}</p></div><div class="bg">${btn(1,'Use cloud','G.clPick(1)','gold')}</div></div>
+  <div class="row"><div><b>📱 This device</b><p>${fmt(S.coins)} 🪙 · ${fl(S)} floors</p></div><div class="bg">${btn(1,'Keep this','G.clPick(0)')}</div></div>`)}
+function clPick(cloud){const p=clPend;clPend=null;closeM(true);if(!p)return;if(cloud){useSave(p.m,p.ver);toast('☁️ Cloud progress loaded',0,3000)}else{CL.ver=p.ver;clKeep();clSave(true);toast('📱 Kept this device\'s progress',0,3000)}}
+// ---- account
+function clMsg(t,bad){const e=document.querySelector('#mc #clmsg');if(e){e.textContent=t;e.style.color=bad?'#ff8a8a':'#9fe3b8'}}
+function clForm(){const n=(document.querySelector('#mc #clname')||{}).value||'',p=(document.querySelector('#mc #clpin')||{}).value||'';
+ const nn=n.trim().replace(/\s+/g,' ');if(nn.length<3||nn.length>16||!/^[A-Za-z0-9 _.\-]+$/.test(nn)){clMsg('Boss name: 3–16 letters, numbers, spaces, _ . -',1);return null}
+ if(p.length<4||p.length>12){clMsg('PIN: 4–12 characters',1);return null}return[nn,p]}
+async function clJoin(){const f=clForm();if(!f)return;clMsg('Creating your account…');try{const r=await rpc('ss_register',{p_name:f[0],p_pin:f[1],p_save:S});
+  if(r.ok){CL={name:r.name,token:r.token,ver:r.ver,at:Date.now()};clKeep();clState='ok';toast('☁️ Welcome, '+escH(r.name)+'! Your progress now saves to the cloud.',0,4500);ui(1)}
+  else clMsg({taken:'That boss name is taken. Pick another, or sign in if it\'s yours.',name:'Boss name: 3–16 letters, numbers, spaces, _ . -',pin:'PIN: 4–12 characters'}[r.error]||'Could not create the account. Try again.',1)}
+ catch(e){clMsg('No connection. Check your internet and try again.',1)}}
+async function clLogin(){const f=clForm();if(!f)return;clMsg('Signing in…');try{const r=await rpc('ss_login',{p_name:f[0],p_pin:f[1]});
+  if(r.ok){CL={name:r.name,token:r.token,ver:r.ver,at:Date.now()};clKeep();clState='ok';const m=migrate(r.save);
+   if(m&&hasProgress(S)&&!(JSON.stringify(m.fl)==JSON.stringify(S.fl))){clChoose({save:r.save,ver:r.ver,at:r.at},'welcome back, '+r.name+'. This device has its own progress too')}
+   else{if(m)useSave(m,r.ver);closeM(true);toast('☁️ Signed in as '+escH(r.name),0,3500)}}
+  else clMsg({unknown:'No boss with that name yet. Tap Create account instead.',wrong:'Wrong PIN. Try again.',locked:`Too many wrong PINs. Try again in ${Math.ceil((r.wait||600)/60)} min.`}[r.error]||'Could not sign in. Try again.',1)}
+ catch(e){clMsg('No connection. Check your internet and try again.',1)}}
+async function clLogout(){const t=CL.token;CL={};clKeep();clState='';try{await rpc('ss_logout',{p_token:t})}catch(e){}toast('☁️ Signed out. Your progress stays on this device.',0,3500);ui(1)}
+// ---- leaderboard
+async function lbLoad(){LB.err='';try{if(CL.token)await clSave();const [a,b]=await Promise.all([rpc('ss_board',{p_kind:'rich',p_token:CL.token||null}),rpc('ss_board',{p_kind:'fast',p_token:CL.token||null})]);LB.rich=a;LB.fast=b;LB.t=Date.now()}catch(e){LB.err='Can\'t reach the leaderboard right now. Check your connection.'}ui(1)}
+function lbRows(){const d=LB[LB.kind];if(!d)return LB.err?`<div class="info">${LB.err}</div>`:`<div class="info">Loading…</div>`;
+ const fast=LB.kind=='fast';if(!d.rows.length)return `<div class="info">${fast?'Nobody has reached Floor 10 yet. Be the first!':'No bosses yet. Be the first!'}</div>`;
+ const medal=i=>['🥇','🥈','🥉'][i]||(i+1)+'.';
+ let h=d.rows.map((r,i)=>`<div class="row lbr${r.me?' act':''}"><div><b>${medal(i)} ${escH(r.n)}</b><p>${r.f} floor${r.f==1?'':'s'}${r.p?' · 👑 +'+r.p+'%':''}${!fast&&r.t!=null?' · F10 in '+fmtT(r.t):''}</p></div><div class="lbv">${fast?'⚡ '+fmtT(r.t):fmt(r.c)+' 🪙'}</div></div>`).join('');
+ if(d.me&&!d.rows.some(r=>r.me))h+=`<div class="row lbr act"><div><b>${d.me.rank?d.me.rank+'.':'—'} ${escH(d.me.n)} (you)</b><p>${fast&&d.me.t==null?'Reach Floor 10 to get a time':d.me.f+' floors'}</p></div><div class="lbv">${fast?(d.me.t!=null?'⚡ '+fmtT(d.me.t):'—'):fmt(d.me.c)+' 🪙'}</div></div>`;
+ return h+`<p class="lbn">${d.total} boss${d.total==1?'':'es'} on the board</p>`}
+function cloudTick(){if(CL.token&&started&&!clPend&&performance.now()>clNext&&!clBusy)clSave()}
+addEventListener('visibilitychange',()=>{if(document.visibilityState=='hidden'&&CL.token)clSave(false,true)});
+addEventListener('pagehide',()=>{if(CL.token)clSave(false,true)});
+
 /* ================= MENUS ================= */
 const btn=(on,label,fn,cls='')=>`<button class="${cls}" ${on?'':'disabled'} onclick="${fn}">${label}</button>`;
 const M={
@@ -1159,6 +1220,7 @@ const M={
   <div class="row"><div><b>Sound</b><p>${MUTE?'Muted':'On'}</p></div>${btn(1,MUTE?'Unmute':'Mute','G.mute()')}</div>
   <div class="row"><div><b>🔋 Battery saver</b><p>Caps the game at 30 fps so phones stay cool and last longer. ${CAP30?'On':'Off'}.</p></div>${btn(1,CAP30?'Turn off':'Turn on','G.battery()')}</div>
   ${IN_APP?'':`<div class="row"><div><b>📲 Move to the app</b><p>Carry all your progress into the installable app. One tap, nothing to copy.</p></div><div class="bg">${btn(1,'Move','G.move()','grn')}</div></div>`}
+  <div class="row"><div><b>☁️ Cloud save</b><p>${CL.token?'Signed in as '+escH(CL.name):'Play on any device and join the leaderboard'}</p></div><div class="bg">${btn(1,CL.token?'Manage':'Set up',"G.open('cloud')",'grn')}</div></div>
   <div class="row"><div><b>🥽 VR box mode</b><p>Split-screen 3D for phone VR headsets. Uses your phone's motion sensor. A Bluetooth controller is recommended.</p></div><div class="bg">${btn(1,VR?'On':'Off','G.vr()',VR?'grn':'')}</div></div>
   ${VR?`<div class="row"><div><b>Calibrate headset</b><p>Line up the two pictures for your goggles</p></div><div class="bg">${btn(1,'Calibrate','G.vrCal()','grn')}</div></div>
   <div class="row"><div><b>Turning</b><p>${vrSmooth?'Smooth':'Snap (30°): most comfortable'}</p></div><div class="bg">${btn(1,vrSmooth?'Smooth':'Snap','G.vrTurnMode()')}${btn(1,'Recenter','G.vrRecenter()')}</div></div>`:''}
@@ -1168,18 +1230,29 @@ const M={
   <div class="row"><div><b>🔄 Restart · keep bat</b><p>Back to Floor 1 with 150 coins, keeping your ${BAT[S.bat].n}.</p></div>${btn(1,'Restart','G.restart(1)','gold')}</div>
   <div class="row"><div><b>🗑️ Wipe everything</b><p>Erases all progress including bats. Can't be undone.</p></div>${btn(1,'Wipe','G.restart(0)','red')}</div>`)},
  menu(){openM('☰ Menu',()=>{const t=(ic,l,fn,sub,hl)=>`<button class="tile${hl?' hl':''}" onclick="${fn}"><i>${ic}</i>${l}${sub?`<small>${sub}</small>`:''}</button>`;const fsOk=!STANDALONE&&document.fullscreenEnabled;
-  return `<div class="tiles">${t('🛗','Elevator',"G.open('elev')",'Floor '+(cur+1))}${t('🧾','Payroll',"G.open('pay')",fmt(totOwed())+' owed',S.fl.some(f=>f.d.some(d=>d.w&&d.up>=STRIKE-2)))}${t('💵','Salaries',"G.open('sal')",SAL[S.sal][0])}${t('🏏','Armory',"G.open('bat')",BAT[S.eq].n)}${VR?t('🥽','Exit VR box','G.vr()'):''}${(S.ph.u||S.fl[9].u)?t('👑','Penthouse',"G.open('ph')",S.ph.u?'+'+Math.round(PHB*100)+'% income':'Locked'):''}${IN_APP?'':t('📲','Move to app','G.move()')}${t('⚙️','Settings',"G.open('set')")}${t('❓','Help',"G.open('help')")}${fsOk?t('⛶',document.fullscreenElement?'Exit full screen':'Full screen','G.fs()'):''}${(instEv||(IS_APP&&!STANDALONE&&TOUCH))?t('📲','Install app','G.install()','',1):''}${t('💾','Save now','G.save()')}</div>`})},
+  return `<div class="tiles">${t('🛗','Elevator',"G.open('elev')",'Floor '+(cur+1))}${t('🧾','Payroll',"G.open('pay')",fmt(totOwed())+' owed',S.fl.some(f=>f.d.some(d=>d.w&&d.up>=STRIKE-2)))}${t('💵','Salaries',"G.open('sal')",SAL[S.sal][0])}${t('🏏','Armory',"G.open('bat')",BAT[S.eq].n)}${VR?t('🥽','Exit VR box','G.vr()'):''}${(S.ph.u||S.fl[9].u)?t('👑','Penthouse',"G.open('ph')",S.ph.u?'+'+Math.round(PHB*100)+'% income':'Locked'):''}${IN_APP?'':t('📲','Move to app','G.move()')}${t('🏆','Leaderboard',"G.open('board')")}${t('☁️','Cloud save',"G.open('cloud')",CL.token?(clPend?'⚠️ Choose':escH(CL.name)):'Off')}${t('⚙️','Settings',"G.open('set')")}${t('❓','Help',"G.open('help')")}${fsOk?t('⛶',document.fullscreenElement?'Exit full screen':'Full screen','G.fs()'):''}${(instEv||(IS_APP&&!STANDALONE&&TOUCH))?t('📲','Install app','G.install()','',1):''}${t('💾','Save now','G.save()')}</div>`})},
  decor(i){const s=LS[i];openM(s.e+' '+s.n,()=>{if(!S.ph.u)return `<div class="info">Unlock the penthouse first (🛗 Elevator).</div>`;const o=S.ph.o[s.k]||0,e=phEq(s);
   return `<div class="info">Everything you buy stays yours and adds a <b>permanent income bonus</b>, even when it's put away. Penthouse bonus now: <b>+${Math.round(PHB*100)}%</b>.</div>`+s.it.map((it,t)=>{const own=o>>t&1;
    return `<div class="row ${e==t?'act':''}"><div><b>${it[0]}</b><p>${it[2]} · +${Math.round(LBON[t]*100)}% income${own&&e!=t?' · owned':''}</p></div>${own?(e==t?btn(1,'Put away',`G.phSet(${i},-1)`):btn(1,'Place','G.phSet('+i+','+t+')','grn')):btn(S.coins>=it[1],fmt(it[1])+' 🪙','G.phBuy('+i+','+t+')','gold')}</div>`}).join('')+`<button style="width:100%;margin-top:12px" onclick="G.open('ph')">👑 All penthouse spots</button>`})},
  ph(){openM('👑 Penthouse',()=>{if(!S.ph.u)return `<div class="info">Your private double-height suite at the top of the tower: glass walls, a spiral staircase and a mezzanine. Decorate it with ridiculous luxury, and every item adds a permanent income bonus.</div>`+phRow();
   let n=0,tot=0;LS.forEach(s=>s.it.forEach((x,t)=>{tot++;if((S.ph.o[s.k]||0)>>t&1)n++}));
   return `<div class="info">Owned <b>${n}/${tot}</b> items · income bonus <b>+${Math.round(PHB*100)}%</b>.${inPH?' Walk up to any spot, or pick one here.':''}</div>`+LS.map((s,i)=>{const e=phEq(s);return `<div class="row"><div><b>${s.e} ${s.n}</b><p>${e>=0?s.it[e][0]:'Empty'}${s.p[1]>1?' · mezzanine':''}</p></div>${btn(1,'Decorate','G.open2('+i+')','grn')}</div>`}).join('')+(inPH?'':`<button class="gold" style="width:100%;margin-top:12px" onclick="G.gotoPH()">🛗 Go to the penthouse</button>`)})},
+ cloud(){const ago=t=>{const x=Math.round((Date.now()-t)/10000)*10;return x<10?'just now':x<60?x+'s ago':Math.round(x/60)+' min ago'};
+  openM('☁️ Cloud save',()=>CL.token&&clPend?`<div class="info">⚠️ Your cloud save and this device have different progress, so syncing is paused until you pick one.</div><div class="row"><div><b>☁️ Cloud</b><p>${fmt(clPend.m.coins)} 🪙</p></div><div class="bg">${btn(1,'Use cloud','G.clPick(1)','gold')}</div></div><div class="row"><div><b>📱 This device</b><p>${fmt(S.coins)} 🪙</p></div><div class="bg">${btn(1,'Keep this','G.clPick(0)')}</div></div>`:CL.token?`<div class="info">Signed in as <b>${escH(CL.name)}</b>. Your progress saves to the cloud automatically. Sign in with the same boss name and PIN on any device to carry on.</div>
+  <div class="row"><div><b>Status</b><p>${clState=='offline'?'Offline · it will sync when you are back online':CL.at?'Synced '+ago(CL.at):'Syncing…'}</p></div><div class="bg">${btn(1,'Sync now','G.clSync()','grn')}</div></div>
+  <div class="row"><div><b>🏆 Leaderboard</b><p>See where you rank</p></div><div class="bg">${btn(1,'Open',"G.open('board')",'gold')}</div></div>
+  <div class="row"><div><b>Sign out</b><p>Your progress stays on this device</p></div><div class="bg">${btn(1,'Sign out','G.clLogout()')}</div></div>`
+  :`<div class="info">Save your progress online and play on any device. Your boss name also puts you on the 🏆 leaderboard.</div>
+  <div class="clf"><label>Boss name<input id="clname" maxlength="16" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="e.g. BigBoss99" data-enter="clLogin"></label><label>PIN<input id="clpin" type="password" inputmode="numeric" maxlength="12" autocomplete="current-password" placeholder="4–12 digits" data-enter="clLogin"></label></div>
+  <p id="clmsg" class="clm">New here? Create an account. Played before? Sign in with the same name and PIN.</p>
+  <div class="clb">${btn(1,'Create account','G.clJoin()','gold')}${btn(1,'Sign in','G.clLogin()','grn')}</div>`)},
+ board(){if(Date.now()-LB.t>15000||LB.err)lbLoad();openM('🏆 Leaderboard',()=>`<div class="clb">${btn(1,'💰 Richest',"G.lbKind('rich')",LB.kind=='rich'?'gold':'')}${btn(1,'⚡ Fastest to Floor 10',"G.lbKind('fast')",LB.kind=='fast'?'gold':'')}</div>${CL.token?'':`<div class="row"><div><b>You're not on the board yet</b><p>Pick a boss name to join and save to the cloud</p></div><div class="bg">${btn(1,'Join',"G.open('cloud')",'grn')}</div></div>`}${lbRows()}`)},
  help(){openM('❓ How to play',()=>`<div class="info">You're the boss of a service desk sweatshop. Bonk workers for coins, build desks, hire staff, keep everyone paid, and ride the elevator up the tower.</div>${keysHTML()}
   <h4>🏏 Bonking</h4><ul><li>Look at a worker and click (or E). Coins fly out.</li><li>Catch slackers (📱 phone, 💤 sleeping) for <b>×3 coins</b> and no stress.</li><li>Bonking workers who are working raises floor stress. Above 85% they complain; at 100% they may rage quit.</li></ul>
   <h4>🧾 Payroll</h4><ul><li>Each worker has a daily wage (1 day = ${DAY}s). ${STRIKE} days unpaid → 🪧 strike. ${QUIT} days → they quit.</li><li>Pay at the green Payroll kiosk, with F on a worker, or hire 👮 HR (20K) to pay automatically.</li></ul>
   <h4>👮 HR &amp; 📹 cameras</h4><ul><li>HR walks the floor with a red vision cone. Get seen bonking and he fines you.</li><li>From Floor 2, cameras sweep red spotlights across the floor. Don't bonk while standing in one.</li></ul>
   <h4>🛗 Floors &amp; 🪑 desks</h4><ul><li>Walk into the elevator to pick a floor and ride up.</li><li>Look at an empty desk and press F (Manage) to sell it for what you paid.</li><li>In the Armory, equip any bat you own.</li></ul>
+  <h4>☁️ Cloud save &amp; 🏆 leaderboard</h4><ul><li>Pick a boss name and PIN in ☁️ Cloud save. Progress then saves online every 30 seconds.</li><li>Sign in with the same name and PIN on any device to carry on.</li><li>The leaderboard ranks the richest bosses and the fastest to reach Floor 10.</li></ul>
   <h4>🎮 Controllers</h4><ul><li>Any game controller works. Plug it in or pair it, then press a button.</li><li>Left stick moves, right stick looks. Ⓐ use / bonk, Ⓑ back or stand up, Ⓧ manage, Ⓨ lift, LB payroll, ☰ menu, LT run.</li><li>In menus: D-pad or stick to move, Ⓐ to choose, Ⓑ to go back.</li></ul>
   <h4>🥽 VR box</h4><ul><li>Turn it on in ⚙️ Settings, then put your phone in the headset.</li><li>Look around by moving your head. Tap the screen to use things, hold to walk, or use a controller.</li><li>In menus, the white dot follows your head. Tap to choose.</li></ul>
   <h4>👑 Penthouse</h4><ul><li>Own Floor 10 to unlock the penthouse at the top of the tower.</li><li>Climb the spiral stairs to the mezzanine. Walk up to a glowing spot to decorate.</li><li>Every item you own adds a permanent income bonus.</li></ul>
@@ -1203,7 +1276,7 @@ function initTitle(){if(INSTALL_FIRST){$('go').textContent='📲 Install app';$(
 function goFull(){try{const el=document.documentElement;if(!document.fullscreenElement&&el.requestFullscreen)el.requestFullscreen({navigationUI:'hide'}).then(lockLand).catch(()=>{});else if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}}
 window.G={open:k=>M[k](),fs:()=>{goFull();closeM()},install:()=>{closeM();doInstall()},
  battery:()=>{CAP30=!CAP30;try{localStorage.setItem('ss3d_bs',CAP30?'1':'0')}catch(e){}ui(1)},
- sellDesk,fireHR,equip:i=>equipBat(i),hire,fire,payOne,payHR,payAll,hireHR,treat,nameW,buyTier,buyBat,unlockF,goto:i=>gotoFloor(i),move:()=>{closeM();moveToApp()},vr:()=>{VR?vrStop():vrStart()},vrLens:d=>{vrLens=clamp(Math.round((vrLens+d*.03)*100)/100,-.3,.3);try{localStorage.setItem('ss3d_vl',vrLens)}catch(e){}ui(1)},vrFov:d=>{vrFov=clamp(vrFov+d*4,70,105);try{localStorage.setItem('ss3d_vf',vrFov)}catch(e){}ui(1)},vrTurnMode:()=>{vrSmooth=!vrSmooth;try{localStorage.setItem('ss3d_vt',vrSmooth?'1':'0')}catch(e){}ui(1)},vrRecenter:()=>{vrRecenter();closeM(true)},vrCal:()=>vrCalOpen(),gotoPH:()=>gotoPH(),unlockPH:()=>unlockPH(),phBuy:(i,t)=>phBuy(i,t),phSet:(i,t)=>phSet(i,t),open2:i=>M.decor(i),close:()=>closeM(true),save:()=>save(1),
+ sellDesk,fireHR,equip:i=>equipBat(i),hire,fire,payOne,payHR,payAll,hireHR,treat,nameW,buyTier,buyBat,unlockF,goto:i=>gotoFloor(i),clJoin:()=>clJoin(),clLogin:()=>clLogin(),clLogout:()=>clLogout(),clPick:c=>clPick(c),clSync:()=>{clSave().then(()=>ui(1))},lbKind:k=>{LB.kind=k;ui(1)},move:()=>{closeM();moveToApp()},vr:()=>{VR?vrStop():vrStart()},vrLens:d=>{vrLens=clamp(Math.round((vrLens+d*.03)*100)/100,-.3,.3);try{localStorage.setItem('ss3d_vl',vrLens)}catch(e){}ui(1)},vrFov:d=>{vrFov=clamp(vrFov+d*4,70,105);try{localStorage.setItem('ss3d_vf',vrFov)}catch(e){}ui(1)},vrTurnMode:()=>{vrSmooth=!vrSmooth;try{localStorage.setItem('ss3d_vt',vrSmooth?'1':'0')}catch(e){}ui(1)},vrRecenter:()=>{vrRecenter();closeM(true)},vrCal:()=>vrCalOpen(),gotoPH:()=>gotoPH(),unlockPH:()=>unlockPH(),phBuy:(i,t)=>phBuy(i,t),phSet:(i,t)=>phSet(i,t),open2:i=>M.decor(i),close:()=>closeM(true),save:()=>save(1),
  restart:k=>ask(k?'Restart from Floor 1 and keep your <b>'+BAT[S.bat].n+'</b>? Everything else resets.':'<b>Wipe everything?</b> This erases all progress including bats. It cannot be undone.',k?'Restart':'Wipe it all',()=>doRestart(k)),
  relock:()=>{plFail=false;plOk=false;document.body.classList.remove('steer');closeM();lockPointer()},setQ:q=>{Q=q;try{localStorage.setItem('ss3d_q',q)}catch(e){}QSET=q;RS=maxRS();setupQuality();ui(1)},fps:()=>{showFps=!showFps;try{localStorage.setItem('ss3d_f',showFps?'1':'0')}catch(e){}$('fps').style.display=showFps?'block':'none';ui(1)},mute:()=>{MUTE=!MUTE;try{localStorage.setItem('ss3d_m',MUTE?'1':'0')}catch(e){}ui(1)},sens:s=>{SENS=clamp(SENS+s*.0004,.0006,.0064);try{localStorage.setItem('ss3d_s',SENS)}catch(e){}ui(1)}};
 
@@ -1221,7 +1294,8 @@ function governor(dt){if(dt>.5||document.hidden||!started||anyModal())return;ftA
  else if(ftA<1/57&&RS<maxRS()-.01&&T-lastChg>30&&ups<2){RS=Math.min(maxRS(),+(RS+.1).toFixed(2));lastChg=T;ups++;resize()}}
 function loop(now){requestAnimationFrame(loop);if(CAP30&&now-last<31)return;let dt=(now-last)/1000;last=now;const w=Date.now(),gap=(w-wall)/1000;wall=w;if(gap>2)catchUp(gap);dt=Math.min(dt,.05);T+=dt;frame++;
  if(started)sim(dt);else{yaw+=dt*.12}
- pollPad(dt);if(VR)vrHead();movePlayer(dt);TGT=started&&!anyModal()&&frame%2==0?(inPH?findTargetPH():findTarget()):TGT;if(!started||anyModal())TGT=null;
+ if(!bootDone){bootDone=true;setTimeout(()=>moveIn(),300);setTimeout(()=>clCheck(),900)}
+ pollPad(dt);if(VR)vrHead();cloudTick();movePlayer(dt);TGT=started&&!anyModal()&&frame%2==0?(inPH?findTargetPH():findTarget()):TGT;if(!started||anyModal())TGT=null;
  if(elevTravel&&performance.now()-elevT>6000){elevTravel=false;$('fade').style.opacity=0}
  if(inPH){if(scene.children.length!=ogN)syncOG();updPH(dt)}else{for(let j=0;j<ND;j++)updDesk(j,dt);updHR(dt);if(CAMV.length)updCams(dt)}if(coins.length||coinM.count)updCoins(dt);updVM(dt);if(frame%3==0)lighting(S.tm);sky.position.copy(cam.position);sky.updateMatrix();
  if(!inPH){const pn=!elevTravel&&Math.abs(P.x+RW)<3&&Math.abs(P.z)<1.6,tgt=pn?.68:0,dz=-.36-tgt-W.dl.position.z;if(Math.abs(dz)>.002){W.dl.position.z+=dz*Math.min(1,dt*(pn?3.5:5));W.dr.position.z=-W.dl.position.z}
@@ -1244,7 +1318,7 @@ async function loadAssets(){const F0={room:'assets/room.json',desk:'assets/desk.
  LMT.floor.channel=1;return A}
 async function start(hot){try{
  let s=null;if(hot&&hot.S)s=migrate(hot.S);if(!s){try{s=migrate(JSON.parse(localStorage.getItem(KEY)))}catch(e){}}if(s)S=s;PHB=phBonus();
-setTimeout(()=>moveIn(),600);addEventListener('hashchange',()=>moveIn());
+addEventListener('hashchange',()=>moveIn());
  await Promise.race([document.fonts?document.fonts.ready:0,new Promise(r=>setTimeout(r,1500))]);
  makeTextures();signMat=new THREE.MeshLambertMaterial({map:TX.strikeSign});const A=await loadAssets();$('ldt').textContent='Setting up the office…';buildPropGeos();buildWorld(A);buildDeskGeos(A);buildDesks();loadCharGeos(A);buildVM();buildGift();scene.add(coinM);buildGrid();
  RS=TOUCH?Math.min(maxRS(),.85):maxRS();setupQuality();applyFloor();lighting(S.tm);cam.position.set(P.x,EYE,P.z);
@@ -1254,7 +1328,7 @@ setTimeout(()=>moveIn(),600);addEventListener('hashchange',()=>moveIn());
  initTitle();addEventListener('visibilitychange',()=>{if(document.hidden)save()});addEventListener('pagehide',()=>save());addEventListener('freeze',()=>save());
  $('loading').style.display='none';$('fps').style.display=showFps?'block':'none';$('tkeys').innerHTML=keysHTML();$('title').style.display='flex';
 
- window.__ss3d={get S(){return S},P,act:()=>act(),M,toast,get vmVisible(){return vm.visible},ph:{use:i=>phUse(i),stand:()=>standUp(),stopZoom:()=>stopZoom(),collide:(x,z)=>collidePH(x,z,.32),walk:phWalk,stT,go:()=>gotoPH(),buy:(i,t)=>phBuy(i,t),set:(i,t)=>phSet(i,t),LS,get inPH(){return inPH},get TGT(){return TGT}},info:()=>({calls:R3.info.render.calls,tris:R3.info.render.triangles,q:Q,rs:RS}),sim:n=>{for(let i=0;i<n;i++)sim(1)},spawnGift:()=>spawnGift(),setView:(y,p)=>{yaw=y;pitch=p},get yaw(){return yaw},get pitch(){return pitch},setRS:r=>{RS=r;resize()},scene,THREE,start:()=>clockIn(),gotoFloor:i=>{cur=i;applyFloor()},get T(){return T}};
+ window.__ss3d={get S(){return S},P,act:()=>act(),M,toast,get vmVisible(){return vm.visible},cl:{check:()=>clCheck(),get CL(){return CL},get state(){return clState}},ph:{use:i=>phUse(i),stand:()=>standUp(),stopZoom:()=>stopZoom(),collide:(x,z)=>collidePH(x,z,.32),walk:phWalk,stT,go:()=>gotoPH(),buy:(i,t)=>phBuy(i,t),set:(i,t)=>phSet(i,t),LS,get inPH(){return inPH},get TGT(){return TGT}},info:()=>({calls:R3.info.render.calls,tris:R3.info.render.triangles,q:Q,rs:RS}),sim:n=>{for(let i=0;i<n;i++)sim(1)},spawnGift:()=>spawnGift(),setView:(y,p)=>{yaw=y;pitch=p},get yaw(){return yaw},get pitch(){return pitch},setRS:r=>{RS=r;resize()},scene,THREE,start:()=>clockIn(),gotoFloor:i=>{cur=i;applyFloor()},get T(){return T}};
  requestAnimationFrame(loop)}catch(e){$('ldt').textContent='Error: '+e.message;console.error(e)}}
 addEventListener('error',e=>{if($('loading').style.display!='none')$('ldt').textContent='Error: '+e.message});
 const H=window.claude?.hot;if(H&&H.ready)H.ready(d=>start(d));else start(null);
