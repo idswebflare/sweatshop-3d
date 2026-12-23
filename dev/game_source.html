@@ -74,7 +74,7 @@ button:not(:disabled):hover{filter:brightness(1.12)}
 .touch .hb kbd{display:none}
 .steer #cv{cursor:crosshair}
 </style>
-<div id="tl" class="hud pan"><div id="money"><span id="coins">0</span><small>coins</small></div><div id="subm"><b id="cps">0/s</b> income · <b id="owed">0</b> wages owed</div><div id="otb"></div></div>
+<div id="tl" class="hud pan"><div id="money"><span id="coins">0</span><small>coins</small></div><div id="subm"><b id="cps">0/s</b> income · <b id="owed">0</b> wages owed</div><button id="rank" type="button" onclick="G.rankTap()"></button><div id="otb"></div></div>
 <div id="tcen" class="hud pan"><div id="clock">Day 1 · 07:00</div><div id="fname">Floor 1</div><div id="sbar"><div id="sfill"></div></div><div id="tier">Calm</div></div>
 <div id="tr" class="hud">
  <button class="hb" id="menuBtn" data-m="menu" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></button>
@@ -316,6 +316,12 @@ button.gold .coin,.pzr.prim .coin{box-shadow:inset 0 0 0 1px rgba(60,35,0,.6)}
 #title #acctL button.link{width:auto;min-width:0;min-height:0;margin:0;padding:4px 0;font:500 14px Inter,sans-serif;box-shadow:none}
 #acct .clf{margin-top:16px}#acct h2{margin-top:4px}
 @media (max-height:520px){#acct{margin-top:10px}#acct .clf{margin-top:8px}}
+#rank{display:flex;align-items:center;gap:6px;margin-top:6px;padding:0;min-height:0;background:none;border:0;border-radius:0;font:600 12px Inter,sans-serif;color:var(--ink);text-align:left;cursor:pointer}
+#rank svg{width:14px;height:14px;flex:none;color:var(--gold)}
+#rank b{color:var(--gold);font-family:Archivo,sans-serif;font-stretch:110%;font-variant-numeric:tabular-nums}
+#rank.guest{color:var(--mut)}#rank.guest span{text-decoration:underline;text-underline-offset:2px}
+#rank:not(:disabled):hover{background:none}
+.touch #rank{font-size:11px;margin-top:4px}
 </style>
 <script type="module">
 import * as THREE from 'three';
@@ -860,6 +866,20 @@ let curM=null,mH='',pdn=0;addEventListener('pointerdown',()=>pdn=1,true);addEven
 const anyModal=()=>vrCal||$('ov').style.display=='flex'||$('ask').style.display=='flex'||$('bk').style.display=='flex';
 function unlockPointer(){if(locked())document.exitPointerLock();for(const k in keys)keys[k]=false;$('lockov').style.display='none'}
 function openM(title,fn){unlockPointer();joy.x=joy.y=0;$('ov').classList.remove('wide');$('mt').textContent=plain(title);curM=fn;mH='';$('ov').style.display='flex';ui(1)}
+addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea'))e.preventDefault()},true);
+addEventListener('keydown',e=>{const k=(e.key||'').toLowerCase(),m=e.ctrlKey||e.metaKey;
+ if(k==='f12'||(m&&(e.shiftKey||e.altKey)&&['i','j','c','k'].includes(k))||(m&&['u','s'].includes(k))){e.preventDefault();e.stopImmediatePropagation()}},true);
+function morphH(el,html){const tp=document.createElement('template');tp.innerHTML=html;morphN(el,tp.content)}
+function morphN(a,b){const A=[...a.childNodes],B=[...b.childNodes];
+ for(let i=0;i<B.length;i++){const x=A[i],y=B[i];if(!x){a.appendChild(y);continue}
+  if(x.nodeType!==y.nodeType||x.nodeName!==y.nodeName||(x.nodeType==1&&(x.id||'')!==(y.id||''))){a.replaceChild(y,x);continue}
+  if(x.nodeType!==1){if(x.nodeValue!==y.nodeValue)x.nodeValue=y.nodeValue;continue}
+  const keep=['gpf','gpp'].filter(c=>x.classList.contains(c));
+  for(const at of [...x.attributes])if(!y.hasAttribute(at.name))x.removeAttribute(at.name);
+  for(const at of [...y.attributes])if(x.getAttribute(at.name)!==at.value)x.setAttribute(at.name,at.value);
+  keep.forEach(c=>x.classList.add(c));if('disabled' in x)x.disabled=y.hasAttribute('disabled');
+  if(x.tagName!=='INPUT'&&x.tagName!=='TEXTAREA')morphN(x,y)}
+ for(let i=A.length-1;i>=B.length;i--)a.removeChild(A[i])}
 function closeM(relock){curM=null;$('ov').style.display='none';if(relock&&!anyModal())lockPointer();else if(started&&!TOUCH&&!plFail&&!locked()&&!anyModal())$('lockov').style.display='flex'}
 $('mx').onclick=()=>closeM(true);$('ov').addEventListener('pointerdown',e=>{if(e.target===$('ov'))closeM(true)});
 function info(html,ok){ask(html,ok||'OK',null);$('askN').style.display='none'}
@@ -873,14 +893,14 @@ let uiN=0;const clockStr=()=>{const h=S.tm*24,hh=Math.floor(h),mm=Math.floor((h%
 function setTxt(id,t){const e=$(id);if(e.textContent!==t)e.textContent=t}
 function ui(force){setTxt('coins',fmt(S.coins));setTxt('cps',fmt(cpsTot)+'/s');setTxt('clock',clockStr());setTxt('fname',inPH?'👑 Penthouse · +'+Math.round(PHB*100)+'% income':(cur+1)+'. '+F[cur][0]+' · ×'+fmt(F[cur][2]));
  const st=inPH?0:S.fl[cur].st;$('sfill').style.width=st+'%';let t,c;if(st>=100){t='🔥 BURNOUT · workers may rage quit';c='#ff4757'}else if(st>85){t='🚨 Hostile · complaints likely';c='#ff4757'}else if(st>50){t='⚡ Panic · +10% output';c='#f6c343'}else{t='😌 Stress '+Math.round(st)+'% · calm';c='#22c58b'}if(inPH){t='🥂 Off the clock';c='#f6c343'}$('sfill').style.background=c;setTxt('tier',t);$('vig').style.opacity=st>50?((st-50)/50*.8).toFixed(2):0;
- if(uiN++%4==0||force){let tot=0,due=0,strike=0,minD=99,cst=0;S.fl.forEach((f,fi)=>f.d.forEach(d=>{if(!d.w)return;tot+=owed(fi,d);if(d.up>=STRIKE)strike++;else if(d.up>=STRIKE-2){due++;cst+=owed(fi,d);minD=Math.min(minD,STRIKE-d.up)}}));if(S.hr)tot+=hrOwed();setTxt('owed',fmt(tot));
+ if(uiN++%4==0||force){let tot=0,due=0,strike=0,minD=99,cst=0;S.fl.forEach((f,fi)=>f.d.forEach(d=>{if(!d.w)return;tot+=owed(fi,d);if(d.up>=STRIKE)strike++;else if(d.up>=STRIKE-2){due++;cst+=owed(fi,d);minD=Math.min(minD,STRIKE-d.up)}}));if(S.hr)tot+=hrOwed();setTxt('owed',fmt(tot));rkHud();
   const p=$('pay'),hu=S.hr?S.hr.up:0;let h='',cl='';
   if(S.hr&&hu>=STRIKE){h='🪧 HR is unpaid: auto-pay is PAUSED and he quits in '+Math.ceil(QUIT-hu)+' days! Tap to open Payroll.';cl='r'}
   else if(strike){h='🪧 '+strike+' worker'+(strike>1?'s':'')+' on STRIKE, no output until paid. They quit at '+QUIT+' days unpaid. Tap to pay.';cl='r'}
   else if(due&&!S.hr){h='📅 '+due+' worker'+(due>1?'s':'')+' strike in ~'+Math.ceil(minD)+' day'+(minD>1?'s':'')+' unless paid ('+fmt(cst)+' 🪙). Tap to open Payroll.'}
   if(p.textContent!==h)p.textContent=h;p.className='hud'+(cl?' '+cl:'');p.style.display=h?'block':'none';
   const o=$('otb');if(S.ot>0){o.style.display='block';o.textContent='⚡ Overtime ×2 · '+Math.ceil(S.ot)+'s'}else o.style.display='none'}
- if(curM&&(!pdn||force)){const h=curM();if(h!==mH||force){const mc=$('mc'),iv={},fe=document.activeElement&&mc.contains(document.activeElement)?document.activeElement.id:'';mc.querySelectorAll('input[id]').forEach(i=>iv[i.id]=i.value);mH=h;mc.innerHTML=deco(h);for(const k in iv){const i=mc.querySelector('#'+k);if(i)i.value=iv[k]}if(fe){const f=mc.querySelector('#'+fe);if(f)f.focus()}}}}
+ if(curM&&(!pdn||force)){const h=curM();if(h!==mH||force){const mc=$('mc'),iv={},fe=document.activeElement&&mc.contains(document.activeElement)?document.activeElement.id:'';mc.querySelectorAll('input[id]').forEach(i=>iv[i.id]=i.value);mH=h;morphH(mc,deco(h));for(const k in iv){const i=mc.querySelector('#'+k);if(i)i.value=iv[k]}if(fe){const f=mc.querySelector('#'+fe);if(f)f.focus()}}}}
 function updPrompt(){const t=TGT,pr=$('prompt');let s='';const K=gpOn?'Ⓐ ':TOUCH?'':'[E] ',KF=gpOn?'Ⓧ':TOUCH?'👔':'[F]';
  if(inPH&&(P.sit||P.zoom))s=(TOUCH?'':'[E] ')+(P.zoom?'Stop looking':'Stand up')+(TOUCH?' · or just move':'');
  else if(t){if(t.k=='ph'){const L=LS[t.i],e=phEq(L),a=PHI[L.k];s=e<0?K+L.e+' Decorate · '+L.n:a?K+a[1]+' · '+KF+' change':K+L.e+' '+L.it[e][0]+' · change'}else if(t.k=='elev')s=K+'🛗 Elevator';else if(t.k=='arm')s=K+'🏏 Bat Armory';else if(t.k=='pay')s=K+'🧾 Payroll';else if(t.k=='gift')s=K+'🎁 Grab the gift!';
@@ -1295,7 +1315,7 @@ function useSave(m,ver){if(inPH)leavePH();if(P.sit)standUp();S=m;cur=0;PHB=phBon
 // ---- sync
 async function clSave(force,keep){if(!CL.token||clBusy||clPend&&!force)return;clBusy=true;try{save();const body=JSON.stringify(S);
   const res=await rpc('ss_save',{p_token:CL.token,p_save:S,p_base:CL.ver||0,p_force:!!force},keep&&body.length<60000);
-  if(res.ok){CL.ver=res.ver;CL.at=Date.now();clKeep();clState='ok'}
+  if(res.ok){CL.ver=res.ver;if(performance.now()-RK.t>15000)rkLoad();CL.at=Date.now();clKeep();clState='ok'}
   else if(res.conflict){const m=migrate(res.save);if(m&&clIdle()){useSave(m,res.ver);toast('☁️ Loaded newer progress from your other device',0,3500)}else clChoose({save:res.save,ver:res.ver,at:res.at},'another device saved newer progress')}
   else if(res.error=='auth'){clState='';const n=CL.name;CL={};clKeep();toast('☁️ Signed out of cloud save. Sign in again as '+escH(n)+'.',1,5000)}
   else clState='err'}catch(e){clState='offline'}finally{clBusy=false;clNext=performance.now()+30000}}
@@ -1325,12 +1345,18 @@ async function clLogin(){const f=clForm();if(!f)return;clMsg('Signing in…');tr
  catch(e){clMsg('No connection. Check your internet and try again.',1)}}
 async function clLogout(){const t=CL.token;CL={};clKeep();clState='';try{await rpc('ss_logout',{p_token:t})}catch(e){}toast('Signed out. Your progress stays on this device.',0,3500);renderAcct();ui(1)}
 // ---- leaderboard
-async function lbLoad(){LB.err='';try{if(CL.token)await clSave();const [a,b]=await Promise.all([rpc('ss_board',{p_kind:'rich',p_token:CL.token||null}),rpc('ss_board',{p_kind:'fast',p_token:CL.token||null})]);LB.rich=a;LB.fast=b;LB.t=Date.now()}catch(e){LB.err='Can\'t reach the leaderboard right now. Check your connection.'}ui(1)}
+let RK={rank:null,total:0,t:0},rkH='';
+async function rkLoad(){if(!CL.token)return;RK.t=performance.now();try{const r=await rpc('ss_rank',{p_token:CL.token});if(r&&!r.error){RK.rank=r.rank||null;RK.total=r.total||0}}catch(e){}}
+function rkHud(){const e=$('rank');if(!e)return;let h;
+ if(CL.token)h=RK.rank?`${ICO.trophy}<span><b>#${RK.rank.toLocaleString()}</b> of ${RK.total.toLocaleString()} richest bosses</span>`:'';
+ else h=`${ICO.trophy}<span>Sign in to get on the leaderboard</span>`;
+ if(h!==rkH){rkH=h;e.innerHTML=h;e.style.display=h?'':'none';e.classList.toggle('guest',!CL.token)}}
+async function lbLoad(){LB.err='';try{if(CL.token)await clSave();const [a,b]=await Promise.all([rpc('ss_board',{p_kind:'rich',p_token:CL.token||null}),rpc('ss_board',{p_kind:'fast',p_token:CL.token||null})]);LB.rich=a;LB.fast=b;LB.t=Date.now();if(a&&a.me){RK.rank=a.me.rank||null;RK.total=a.total||0}}catch(e){LB.err='Can\'t reach the leaderboard right now. Check your connection.'}ui(1)}
 function lbRows(){const fast=LB.kind=='fast',d=LB[fast?'fast':'rich'];if(!d)return `<p class="pzm">${LB.err||'Loading the board…'}</p>`;
  if(!d.rows.length)return `<p class="pzm">${fast?'Nobody has reached Floor 10 yet. Be the first.':'No bosses on the board yet. Be the first.'}</p>`;
  let h=lbList(d.rows,fast,0);if(d.me&&!d.rows.some(r=>r.me))h+=lbList([Object.assign({me:true},d.me)],fast,(d.me.rank||0)-1,true);
  return h+`<p class="lbn">${d.total} boss${d.total==1?'':'es'} on the board</p>`}
-function cloudTick(){if(CL.token&&started&&!clPend&&performance.now()>clNext&&!clBusy)clSave()}
+function cloudTick(){if(CL.token&&bootDone&&(!RK.t||performance.now()-RK.t>60000))rkLoad();if(CL.token&&started&&!clPend&&performance.now()>clNext&&!clBusy)clSave()}
 addEventListener('visibilitychange',()=>{if(document.visibilityState=='hidden'&&CL.token)clSave(false,true)});
 addEventListener('pagehide',()=>{if(CL.token)clSave(false,true)});
 
@@ -1429,7 +1455,7 @@ function initTitle(){if(INSTALL_FIRST){$('go').textContent='Install app';$('go')
 function goFull(){try{const el=document.documentElement;if(!document.fullscreenElement&&el.requestFullscreen)el.requestFullscreen({navigationUI:'hide'}).then(lockLand).catch(()=>{});else if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}}
 window.G={open:k=>M[k](),fs:()=>{goFull();closeM()},install:()=>{closeM();doInstall()},
  battery:()=>{CAP30=!CAP30;try{localStorage.setItem('ss3d_bs',CAP30?'1':'0')}catch(e){}ui(1)},
- sellDesk,fireHR,equip:i=>equipBat(i),hire,fire,payOne,payHR,payAll,hireHR,treat,nameW,buyTier,buyBat,unlockF,goto:i=>gotoFloor(i),resume:()=>closeM(true),clJoinT:()=>{clScope='acct';clJoin().finally(acDone)},clLoginT:()=>{clScope='acct';clLogin().finally(acDone)},acMode:m=>{acMode=m;renderAcct();setTimeout(()=>{const i=$('tname');i&&i.focus()},30)},acGuest:()=>{acGuest=true;renderAcct()},acBack:()=>{acGuest=false;acMode='new';renderAcct()},acSwitch:()=>{clLogout().then(()=>{acMode='in';renderAcct()})},clJoin:()=>{clScope='mc';clJoin()},clLogin:()=>{clScope='mc';clLogin()},clLogout:()=>clLogout(),clPick:c=>clPick(c),clSync:()=>{clSave().then(()=>ui(1))},lbKind:k=>{LB.kind=k;ui(1)},move:()=>{closeM();moveToApp()},vr:()=>{VR?vrStop():vrStart()},vrLens:d=>{vrLens=clamp(Math.round((vrLens+d*.03)*100)/100,-.3,.3);try{localStorage.setItem('ss3d_vl',vrLens)}catch(e){}ui(1)},vrFov:d=>{vrFov=clamp(vrFov+d*4,70,105);try{localStorage.setItem('ss3d_vf',vrFov)}catch(e){}ui(1)},vrTurnMode:()=>{vrSmooth=!vrSmooth;try{localStorage.setItem('ss3d_vt',vrSmooth?'1':'0')}catch(e){}ui(1)},vrRecenter:()=>{vrRecenter();closeM(true)},vrCal:()=>vrCalOpen(),gotoPH:()=>gotoPH(),unlockPH:()=>unlockPH(),phBuy:(i,t)=>phBuy(i,t),phSet:(i,t)=>phSet(i,t),open2:i=>M.decor(i),close:()=>closeM(true),save:()=>save(1),
+ sellDesk,fireHR,equip:i=>equipBat(i),hire,fire,payOne,payHR,payAll,hireHR,treat,nameW,buyTier,buyBat,unlockF,goto:i=>gotoFloor(i),resume:()=>closeM(true),rankTap:()=>M[CL.token?'board':'cloud'](),clJoinT:()=>{clScope='acct';clJoin().finally(acDone)},clLoginT:()=>{clScope='acct';clLogin().finally(acDone)},acMode:m=>{acMode=m;renderAcct();setTimeout(()=>{const i=$('tname');i&&i.focus()},30)},acGuest:()=>{acGuest=true;renderAcct()},acBack:()=>{acGuest=false;acMode='new';renderAcct()},acSwitch:()=>{clLogout().then(()=>{acMode='in';renderAcct()})},clJoin:()=>{clScope='mc';clJoin()},clLogin:()=>{clScope='mc';clLogin()},clLogout:()=>clLogout(),clPick:c=>clPick(c),clSync:()=>{clSave().then(()=>ui(1))},lbKind:k=>{LB.kind=k;ui(1)},move:()=>{closeM();moveToApp()},vr:()=>{VR?vrStop():vrStart()},vrLens:d=>{vrLens=clamp(Math.round((vrLens+d*.03)*100)/100,-.3,.3);try{localStorage.setItem('ss3d_vl',vrLens)}catch(e){}ui(1)},vrFov:d=>{vrFov=clamp(vrFov+d*4,70,105);try{localStorage.setItem('ss3d_vf',vrFov)}catch(e){}ui(1)},vrTurnMode:()=>{vrSmooth=!vrSmooth;try{localStorage.setItem('ss3d_vt',vrSmooth?'1':'0')}catch(e){}ui(1)},vrRecenter:()=>{vrRecenter();closeM(true)},vrCal:()=>vrCalOpen(),gotoPH:()=>gotoPH(),unlockPH:()=>unlockPH(),phBuy:(i,t)=>phBuy(i,t),phSet:(i,t)=>phSet(i,t),open2:i=>M.decor(i),close:()=>closeM(true),save:()=>save(1),
  restart:k=>ask(k?'Restart from Floor 1 and keep your <b>'+BAT[S.bat].n+'</b>? Everything else resets.':'<b>Wipe everything?</b> This erases all progress including bats. It cannot be undone.',k?'Restart':'Wipe it all',()=>doRestart(k)),
  relock:()=>{plFail=false;plOk=false;document.body.classList.remove('steer');closeM();lockPointer()},setQ:q=>{Q=q;try{localStorage.setItem('ss3d_q',q)}catch(e){}QSET=q;RS=maxRS();setupQuality();ui(1)},fps:()=>{showFps=!showFps;try{localStorage.setItem('ss3d_f',showFps?'1':'0')}catch(e){}$('fps').style.display=showFps?'block':'none';ui(1)},mute:()=>{MUTE=!MUTE;try{localStorage.setItem('ss3d_m',MUTE?'1':'0')}catch(e){}ui(1)},sens:s=>{SENS=clamp(SENS+s*.0004,.0006,.0064);try{localStorage.setItem('ss3d_s',SENS)}catch(e){}ui(1)}};
 
@@ -1481,7 +1507,7 @@ addEventListener('hashchange',()=>moveIn());
  initTitle();addEventListener('visibilitychange',()=>{if(document.hidden)save()});addEventListener('pagehide',()=>save());addEventListener('freeze',()=>save());
  $('loading').style.display='none';$('fps').style.display=showFps?'block':'none';$('tkeys').innerHTML=keysHTML();$('title').style.display='flex';renderAcct();
 
- window.__ss3d={get S(){return S},P,act:()=>act(),M,toast,get vmVisible(){return vm.visible},cl:{check:()=>clCheck(),get CL(){return CL},get state(){return clState}},ph:{use:i=>phUse(i),stand:()=>standUp(),stopZoom:()=>stopZoom(),collide:(x,z)=>collidePH(x,z,.32),walk:phWalk,stT,go:()=>gotoPH(),buy:(i,t)=>phBuy(i,t),set:(i,t)=>phSet(i,t),LS,get inPH(){return inPH},get TGT(){return TGT}},info:()=>({calls:R3.info.render.calls,tris:R3.info.render.triangles,q:Q,rs:RS}),sim:n=>{for(let i=0;i<n;i++)sim(1)},spawnGift:()=>spawnGift(),setView:(y,p)=>{yaw=y;pitch=p},get yaw(){return yaw},get pitch(){return pitch},setRS:r=>{RS=r;resize()},scene,THREE,start:()=>clockIn(),gotoFloor:i=>{cur=i;applyFloor()},get T(){return T}};
+ if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname))window.__ss3d={get S(){return S},get RK(){return RK},P,act:()=>act(),M,toast,get vmVisible(){return vm.visible},cl:{check:()=>clCheck(),get CL(){return CL},get state(){return clState}},ph:{use:i=>phUse(i),stand:()=>standUp(),stopZoom:()=>stopZoom(),collide:(x,z)=>collidePH(x,z,.32),walk:phWalk,stT,go:()=>gotoPH(),buy:(i,t)=>phBuy(i,t),set:(i,t)=>phSet(i,t),LS,get inPH(){return inPH},get TGT(){return TGT}},info:()=>({calls:R3.info.render.calls,tris:R3.info.render.triangles,q:Q,rs:RS}),sim:n=>{for(let i=0;i<n;i++)sim(1)},spawnGift:()=>spawnGift(),setView:(y,p)=>{yaw=y;pitch=p},get yaw(){return yaw},get pitch(){return pitch},setRS:r=>{RS=r;resize()},scene,THREE,start:()=>clockIn(),gotoFloor:i=>{cur=i;applyFloor()},get T(){return T}};
  requestAnimationFrame(loop)}catch(e){$('ldt').textContent='Error: '+e.message;console.error(e)}}
 addEventListener('error',e=>{if($('loading').style.display!='none')$('ldt').textContent='Error: '+e.message});
 const H=window.claude?.hot;if(H&&H.ready)H.ready(d=>start(d));else start(null);
